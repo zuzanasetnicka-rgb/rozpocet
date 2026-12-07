@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#001A9C">
+<meta name="theme-color" content="#000F5C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Môj rozpočet">
@@ -18,208 +18,254 @@
 <link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --blue:#001A9C; --blue-deep:#000F5C; --lime:#C5F04A; --lime-soft:#F1FCD6;
-  --peri:#E8EEFF; --white:#fff; --ink:#0B1033; --muted:#2A3060; --soft:#6B7299;
-  --on-blue-muted:#D6DEFF; --pos:#1F8A5B; --neg:#C2413A; --line:#DCE3FA; --bg:#F3F6FF;
+  --bg:#000F5C; --bg2:#001A9C; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
+  --line:rgba(214,222,255,.13); --lime:#C5F04A; --lime-a:rgba(197,240,74,.16); --txt:#fff; --mut:#B4BEF0; --dim:#7F8AC4;
+  --pos:#6FE2A8; --neg:#FF8F86;
   --head:'Cal Sans','DM Sans',sans-serif; --body:'DM Sans',system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px}
-body{overscroll-behavior-y:none}
-h1,h2{font-family:var(--head);font-weight:400;line-height:1.05;margin:0}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--body);font-size:16px}
+body{overscroll-behavior-y:none;overflow-x:hidden}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.02;margin:0}
 button,input,select{font:inherit;color:inherit}
-.num{font-variant-numeric:tabular-nums;font-weight:700}
+.num{font-variant-numeric:tabular-nums}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px calc(100px + env(safe-area-inset-bottom))}
+.glow{position:fixed;width:520px;height:520px;border-radius:50%;background:var(--lime);opacity:.10;filter:blur(120px);top:-300px;left:50%;transform:translateX(-50%);pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:18px}
+.top b{color:var(--lime);font-weight:700}
+.view{display:none}.view.on{display:block;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;margin-bottom:12px}
+.card h2{font-size:21px;margin-bottom:4px}
+.sub{font-size:13px;color:var(--mut);margin:0 0 12px;line-height:1.45}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.lime{color:var(--lime)}.pos{color:var(--pos)}.neg{color:var(--neg)}
 
-header{background:var(--blue);color:#fff;margin:0 -16px;padding:calc(16px + env(safe-area-inset-top)) 20px 22px;border-radius:0 0 28px 28px}
-.brand{display:flex;align-items:center;justify-content:space-between;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--on-blue-muted)}
-header h1{font-size:30px;margin:6px 0 14px}
-header h1 em{font-style:normal;color:var(--lime)}
-.hero{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.hero div{background:rgba(255,255,255,.08);border-radius:16px;padding:10px 12px}
-.hero small{display:block;font-size:11px;color:var(--on-blue-muted);margin-bottom:2px}
-.hero b{font-size:17px}
-.hero .bal b{color:var(--lime)}
-.hero .bal b.neg{color:#FFB4AC}
+/* HOME HERO */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:12px;align-items:center;margin-bottom:12px;padding:20px 18px;position:relative;overflow:hidden}
+.hero canvas.stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.7}
+.hero>*{position:relative}
+.kinetic{font-family:var(--head);font-size:clamp(34px,11vw,54px);line-height:.95;color:var(--lime);margin:8px 0 8px;text-shadow:0 0 28px rgba(197,240,74,.35);white-space:nowrap}
+.kinetic.neg{color:var(--neg);text-shadow:0 0 28px rgba(255,143,134,.3)}
+.hero p{margin:0;font-size:14px;color:var(--mut);line-height:1.4}
+.glass{width:100px;height:134px;display:block}
+.glass .gl-bg{fill:rgba(255,255,255,.05);stroke:none}
+.glass .gl-stroke{fill:none;stroke:rgba(214,222,255,.35);stroke-width:2}
+.glass #liq{transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.glass .w1{fill:var(--lime);opacity:.9;animation:wave 3.2s linear infinite}
+.glass .w2{fill:var(--lime);opacity:.35;animation:wave 5s linear infinite reverse}
+.glass.neg .w1,.glass.neg .w2{fill:var(--neg)}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(-120px)}}
+.glass text{font-family:var(--head);fill:#fff;font-size:26px;text-anchor:middle;paint-order:stroke;stroke:#000F5C;stroke-width:4px}
 
-.view{display:none;padding-top:18px}.view.on{display:block}
-.card{background:var(--white);border-radius:22px;padding:18px;margin-bottom:14px;border:1px solid var(--line)}
-.card h2{font-size:20px;margin-bottom:12px;color:var(--blue)}
-.card h2 small{font-family:var(--body);font-size:13px;color:var(--soft);font-weight:500;display:block;margin-top:4px}
-.seg{display:flex;background:var(--peri);border-radius:999px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:999px;font-weight:700;color:var(--muted);cursor:pointer;font-size:15px}
-.seg button.on{background:var(--blue);color:#fff}
-label.f{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px;font-weight:500}
-.amount{display:flex;align-items:center;border:2px solid var(--line);border-radius:18px;padding:2px 16px;background:#fff}
-.amount:focus-within{border-color:var(--blue)}
-.amount input{border:0;outline:0;flex:1;font-family:var(--head);font-size:38px;padding:8px 0;min-width:0;background:transparent;color:var(--blue)}
-.amount span{font-size:26px;color:var(--soft);font-family:var(--head)}
-input.t,select.t{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;outline:0;min-height:48px;-webkit-appearance:none;appearance:none}
-input.t:focus,select.t:focus{border-color:var(--blue)}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cat{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 2px 9px;text-align:center;cursor:pointer;font-size:12px;line-height:1.15;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px}
-.cat svg.i{color:var(--blue)}
-.cat.on{border-color:var(--blue);background:var(--blue);color:#fff;font-weight:700}
-.cat.on svg.i{color:var(--lime)}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;padding:16px;font-weight:700;font-size:17px;cursor:pointer;margin-top:18px;background:var(--lime);color:var(--blue)}
-.btn:active{transform:scale(.98)}
-.btn.sec{background:var(--blue);color:#fff;font-size:15px;padding:13px;margin-top:10px}
-.btn.out{background:transparent;color:var(--blue);border:2px solid var(--blue);font-size:15px;padding:12px;margin-top:10px}
-.btn.danger{background:transparent;color:var(--neg);border:2px solid #F0D2CF;font-size:15px;padding:12px}
-.btn.sm{width:auto;margin:0;padding:9px 16px;font-size:14px}
-.link{border:0;background:none;color:var(--blue);font-weight:700;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.editing{display:none;align-items:center;gap:10px;background:var(--lime-soft);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:var(--blue);font-weight:500}
-.editing.on{display:flex}.editing span{flex:1}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 15px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;cursor:default;position:relative;overflow:hidden}
+.tile.tap{cursor:pointer}.tile.tap:active{transform:scale(.98)}
+.tile small{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.tile small svg.i{width:16px;height:16px;color:var(--lime)}
+.tile b{font-family:var(--head);font-weight:400;font-size:25px;line-height:1.05;margin-top:8px}
+.tile em{font-style:normal;font-size:11px;color:var(--dim);margin-top:2px}
+.tile.accent{background:var(--lime);border-color:var(--lime);color:#001A9C}
+.tile.accent small,.tile.accent em{color:#001A9C}.tile.accent small svg.i{color:#001A9C}
+.minibar{height:6px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}
+.minibar i{display:block;height:100%;background:var(--lime);border-radius:4px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
 
-nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav div{display:flex;max-width:520px;width:100%}
-nav button{flex:1;border:0;background:none;padding:9px 0 11px;font-size:11px;color:var(--soft);cursor:pointer;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px}
-nav button .pill{display:flex;padding:4px 16px;border-radius:999px}
-nav button.on{color:var(--blue);font-weight:700}
-nav button.on .pill{background:var(--lime)}
-
-.pnav{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px}
-.pnav button{border:0;background:var(--white);border:1px solid var(--line);color:var(--blue);width:44px;height:44px;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.pnav button:disabled{opacity:.3}
-.pnav b{font-family:var(--head);font-weight:400;font-size:22px;color:var(--blue)}
-.result{background:var(--blue);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}
-.result small{color:var(--on-blue-muted);font-size:13px}
-.result .big{font-family:var(--head);font-size:40px;color:var(--lime);margin:2px 0 12px;line-height:1}
-.result .big.neg{color:#FFB4AC}
-.result .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px}
-.result .row b{display:block;font-size:17px}
-.result .row em{font-style:normal;font-size:11px;color:var(--on-blue-muted);display:block;margin-top:2px}
-.bar{margin:12px 0}
-.bar .top{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:6px;gap:8px}
-.bar .top span:first-child{display:flex;align-items:center;gap:8px;color:var(--ink)}
-.bar .top svg.i{width:18px;height:18px;color:var(--blue)}
-.track{height:10px;background:var(--peri);border-radius:6px;overflow:hidden;position:relative}
-.fill{height:100%;background:var(--blue);border-radius:6px}
-.fill.in{background:var(--pos)}.fill.over{background:var(--neg)}
-.bar small{color:var(--soft);font-size:12px}
-.lim{font-size:12px;font-weight:700;margin-top:3px}
-.tip{background:var(--lime-soft);border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.5;color:var(--ink);margin-bottom:14px}
-.tip b{color:var(--blue)}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
+/* LISTS */
 .tx{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .tx:last-child{border-bottom:0}
-.ic{width:42px;height:42px;border-radius:14px;background:var(--peri);color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none}
-.ic.in{background:var(--lime-soft)}
-.tx .mid{flex:1;min-width:0}
-.tx .mid b{display:block;font-size:15px;font-weight:700}
-.tx .mid small{color:var(--soft);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.tx .amt{white-space:nowrap}
-.tx .del{border:0;background:none;color:#A9B0D4;padding:8px;cursor:pointer;display:flex}
-.tx .del svg.i{width:18px;height:18px}
-.dayh{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 0;font-weight:700;display:flex;justify-content:space-between}
-.empty{text-align:center;color:var(--soft);padding:24px 8px;font-size:15px;line-height:1.5}
-.chart{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:8px}
-.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
-.chart .bars{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
-.chart .bi,.chart .bo{width:40%;max-width:18px;border-radius:5px 5px 0 0;min-height:2px}
-.chart .bi{background:var(--pos)}.chart .bo{background:var(--blue)}
-.chart small{font-size:11px;color:var(--soft)}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--soft);margin-top:10px}
-.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.legend .li::before{background:var(--pos)}.legend .lo::before{background:var(--blue)}
-.banner{display:none;align-items:center;gap:12px;background:var(--lime-soft);border:1px solid #DCEFA8;border-radius:18px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--ink)}
-.banner.on{display:flex}.banner svg.i{color:var(--blue)}.banner div{flex:1}
+.ic{width:42px;height:42px;border-radius:14px;background:var(--card2);color:var(--lime);display:flex;align-items:center;justify-content:center;flex:none}
+.ic.in{background:var(--lime);color:#001A9C}
+.tx .mid,.rec .mid{flex:1;min-width:0}
+.tx .mid b,.rec .mid b{display:block;font-size:15px;font-weight:700}
+.tx .mid small,.rec .mid small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tx .amt{white-space:nowrap;font-weight:700}
+.del{border:0;background:none;color:var(--dim);padding:8px;cursor:pointer;display:flex}
+.del svg.i{width:18px;height:18px}
+.dayh{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 0;font-weight:700;display:flex;justify-content:space-between}
+.empty{text-align:center;color:var(--mut);padding:22px 8px;font-size:15px;line-height:1.5}
 .rec{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.rec:last-child{border-bottom:0}.rec .mid{flex:1;min-width:0}.rec .mid b{display:block;font-size:15px}.rec .mid small{font-size:12px;color:var(--soft)}
+.rec:last-child{border-bottom:0}
 .done{font-size:13px;color:var(--pos);font-weight:700;display:flex;align-items:center;gap:4px}
 .done svg.i{width:16px;height:16px}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px)}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
-.toast button{border:0;background:none;color:var(--lime);font-weight:700;padding:0;cursor:pointer}
-.note{font-size:14px;color:var(--muted);line-height:1.55;margin:0 0 4px}
-.foot{text-align:center;font-size:12px;color:var(--soft);margin:24px 0 8px;line-height:1.6}
-.foot a{color:var(--blue)}
-.limrow{display:flex;align-items:center;gap:12px;padding:8px 0}
-.limrow .mid{flex:1;font-weight:500}
-.limrow input{width:120px;text-align:right}
+
+/* BUTTONS & FORMS */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;padding:16px;font-weight:700;font-size:17px;cursor:pointer;margin-top:16px;background:var(--lime);color:#001A9C;box-shadow:0 0 30px rgba(197,240,74,.25)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid var(--line);box-shadow:none;font-size:15px;padding:13px;margin-top:10px}
+.btn.danger{background:transparent;color:var(--neg);border:1.5px solid rgba(255,143,134,.35);box-shadow:none;font-size:15px;padding:13px}
+.btn.sm{width:auto;margin:0;padding:9px 16px;font-size:14px;box-shadow:none}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;padding:10px 6px;border-radius:999px;font-weight:700;color:var(--mut);cursor:pointer;font-size:15px;transition:.25s}
+.seg button.on{background:var(--lime);color:#001A9C}
+label.f{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:500}
+input.t,select.t{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.04);outline:0;min-height:48px;-webkit-appearance:none;appearance:none;color:#fff}
+input.t::placeholder{color:var(--dim)}
+input.t:focus,select.t:focus{border-color:var(--lime)}
+select.t option{color:#000}
+input[type=date].t{color-scheme:dark}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:14px;color:var(--mut);line-height:1.55;margin:0 0 4px}
+.note b{color:#fff}
+.link{border:0;background:none;color:var(--lime);font-weight:700;padding:6px 0;cursor:pointer}
+
+/* NAV */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+nav .bar{display:flex;align-items:center;max-width:496px;width:100%;background:rgba(0,10,64,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:28px;padding:6px}
+nav button{flex:1;border:0;background:none;padding:8px 0;font-size:11px;color:var(--dim);cursor:pointer;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button.on{color:var(--lime);font-weight:700}
+nav .fab{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:var(--lime);color:#001A9C;margin:-26px 6px 0;box-shadow:0 0 0 6px var(--bg),0 0 34px rgba(197,240,74,.5);justify-content:center}
+nav .fab svg.i{width:28px;height:28px;stroke-width:2.6}
+
+/* SHEET */
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;visibility:hidden;transition:visibility 0s .42s}
+.sheet.on{visibility:visible;transition:none}
+.sheet .scrim{position:absolute;inset:0;background:rgba(0,4,30,.6);opacity:0;transition:opacity .3s}
+.sheet .in{position:relative;width:100%;max-width:520px;background:#00105E;border:1px solid var(--line);border-bottom:0;border-radius:30px 30px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:94vh;overflow:auto;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{pointer-events:auto}.sheet.on .scrim{opacity:1}.sheet.on .in{transform:none}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font-size:24px;margin-bottom:14px}
+.amount{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:18px 0 6px}
+.amount input{border:0;outline:0;background:transparent;font-family:var(--head);font-size:56px;color:var(--lime);text-align:right;width:2.2ch;max-width:80%;min-width:0;padding:0;text-shadow:0 0 26px rgba(197,240,74,.35)}
+.amount input::placeholder{color:rgba(197,240,74,.3)}
+.amount span{font-family:var(--head);font-size:30px;color:var(--mut)}
+.amount.out input{color:#fff;text-shadow:none}.amount.out input::placeholder{color:rgba(255,255,255,.25)}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+.cat{border:1.5px solid var(--line);background:rgba(255,255,255,.03);border-radius:18px;padding:11px 2px 9px;text-align:center;cursor:pointer;font-size:11.5px;line-height:1.15;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:6px;transition:.2s}
+.cat svg.i{color:#fff}
+.cat.on{border-color:var(--lime);background:var(--lime-a);color:#fff;font-weight:700;box-shadow:0 0 18px rgba(197,240,74,.25)}
+.cat.on svg.i{color:var(--lime)}
+
+/* PREHĽAD */
+.pnav{display:flex;align-items:center;justify-content:space-between;margin:16px 0 4px}
+.pnav button{background:var(--card);border:1px solid var(--line);color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pnav button:disabled{opacity:.25}
+.pnav b{font-family:var(--head);font-weight:400;font-size:21px}
+.sumhead{text-align:center;padding:6px 0 4px}
+.sumhead .kinetic{font-size:clamp(48px,16vw,72px);margin:6px 0 4px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 12px}
+.stat small{font-size:11px;color:var(--mut);display:block}
+.stat b{font-size:17px;font-weight:700;display:block;margin-top:3px}
+.stat em{font-style:normal;font-size:10.5px;color:var(--dim);display:block;margin-top:2px}
+.flowwrap{position:relative}
+#flow{width:100%;height:330px;display:block;touch-action:pan-y;cursor:pointer}
+.hint{font-size:12px;color:var(--dim);text-align:center;margin-top:6px}
+.detail{display:none;margin-top:12px;background:var(--card2);border:1px solid rgba(197,240,74,.35);border-radius:20px;padding:14px;animation:in .35s}
+.detail.on{display:block}
+.detail .hd{display:flex;align-items:center;gap:12px}
+.detail .hd b{font-size:17px;display:block}
+.detail .hd small{font-size:12px;color:var(--mut)}
+.detail .big{font-family:var(--head);font-size:30px;color:var(--lime);margin-left:auto}
+.detail ul{list-style:none;margin:10px 0 0;padding:0}
+.detail li{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);padding:6px 0;border-top:1px solid var(--line)}
+.detail li span:last-child{color:#fff;font-weight:700}
+#chart{width:100%;height:190px;display:block;touch-action:pan-y}
+#chart .tipbox{font-family:var(--body)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend .a::before{background:var(--lime)}.legend .b::before{background:rgba(255,255,255,.35)}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ring{text-align:center;font-size:12px;color:var(--mut)}
+.ring svg{width:86px;height:86px;display:block;margin:0 auto 4px}
+.ring circle{fill:none;stroke-width:8}
+.ring .bgc{stroke:rgba(255,255,255,.08)}
+.ring .fg{stroke:var(--lime);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}
+.ring.over .fg{stroke:var(--neg)}
+.ring text{fill:#fff;font-family:var(--head);font-size:17px;text-anchor:middle}
+.ring b{display:block;color:#fff;font-size:12px}
+.tip{background:var(--lime-a);border:1px solid rgba(197,240,74,.3);border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.5;margin-bottom:12px}
+.tip b{color:var(--lime)}
+.banner{display:none;align-items:center;gap:12px;background:var(--lime-a);border:1px solid rgba(197,240,74,.35);border-radius:20px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.banner.on{display:flex}.banner svg.i{color:var(--lime)}.banner div{flex:1}
 .search{position:relative;margin-bottom:8px}
-.search svg.i{position:absolute;left:14px;top:13px;color:var(--soft);width:20px;height:20px}
+.search svg.i{position:absolute;left:14px;top:13px;color:var(--dim);width:20px;height:20px}
 .search input{padding-left:42px}
-.sheet{position:fixed;inset:0;background:rgba(11,16,51,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
-.sheet.on{display:flex}
-.sheet .in{background:#fff;width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
-.sheet h2{font-size:22px;color:var(--blue)}
-.contact{background:var(--blue);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px}
-.contact h2{color:#fff;font-size:20px;margin-bottom:6px}.contact h2 em{font-style:normal;color:var(--lime)}
-.contact p{color:var(--on-blue-muted);font-size:14px;line-height:1.5;margin:0 0 4px}
-.contact a.btn{text-decoration:none}
+.limrow{display:flex;align-items:center;gap:12px;padding:7px 0}
+.limrow .mid{flex:1;font-weight:500}
+.limrow input{width:118px;text-align:right}
+.contact{background:var(--lime);color:#001A9C;border-radius:26px;padding:20px;margin-bottom:12px}
+.contact h2{font-size:24px;margin-bottom:6px}
+.contact p{font-size:14px;line-height:1.5;margin:0}
+.contact .btn{background:#001A9C;color:#fff;box-shadow:none;text-decoration:none}
+.foot{text-align:center;font-size:12px;color:var(--dim);margin:22px 0 8px;line-height:1.6}
+.foot a{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#fff;color:#001A9C;padding:12px 16px;border-radius:16px;font-size:14px;font-weight:500;opacity:0;transition:.25s;pointer-events:none;z-index:40;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast button{border:0;background:none;color:#001A9C;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}
+#burst{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="glow"></div>
 <div class="app">
-  <header>
-    <div class="brand"><span>Gramotné Slovensko</span><span id="hMonth"></span></div>
-    <h1>Môj <em>rozpočet</em></h1>
-    <div class="hero">
-      <div><small>Príjmy</small><b class="num" id="hIn">0 €</b></div>
-      <div><small>Výdavky</small><b class="num" id="hOut">0 €</b></div>
-      <div class="bal"><small>Zostáva</small><b class="num" id="hBal">0 €</b></div>
-    </div>
-  </header>
+  <div class="top"><span>Gramotné Slovensko</span><b id="hMonth"></b></div>
 
-  <!-- PRIDAŤ -->
-  <section class="view on" id="v-add">
-    <div class="banner" id="bkBanner"><svg class="i"><use href="#i-save"/></svg><div id="bkText"></div><button class="btn sm sec" data-go="set">Zálohovať</button></div>
-    <div class="card">
-      <div class="editing" id="editBar"><svg class="i"><use href="#i-edit"/></svg><span>Upravujete záznam</span><button class="link" id="cancelEdit">Zrušiť</button></div>
-      <div class="seg" id="typeSeg">
-        <button data-t="out" class="on">Výdavok</button>
-        <button data-t="in">Príjem</button>
+  <!-- DOMOV -->
+  <section class="view on" id="v-home">
+    <div class="banner" id="bkBanner"><svg class="i"><use href="#i-save"/></svg><div id="bkText"></div><button class="btn sm" data-go="set">Zálohovať</button></div>
+    <div class="card hero">
+      <canvas class="stars" id="stars"></canvas>
+      <div>
+        <div class="eyebrow">Tento mesiac vám zostáva</div>
+        <div class="kinetic num" id="hBal" data-v="0">0 €</div>
+        <p id="hLine">Zapíšte prvý príjem alebo výdavok tlačidlom +</p>
       </div>
-      <label class="f" for="amt">Suma</label>
-      <div class="amount"><input id="amt" inputmode="decimal" placeholder="0,00" autocomplete="off" enterkeyhint="done"><span>€</span></div>
-      <label class="f">Kategória</label>
-      <div class="cats" id="cats"></div>
-      <div class="grid2">
-        <div><label class="f" for="date">Dátum</label><input type="date" class="t" id="date"></div>
-        <div><label class="f" for="note">Poznámka</label><input class="t" id="note" placeholder="nepovinné" maxlength="80"></div>
-      </div>
-      <button class="btn" id="save"><svg class="i"><use href="#i-check"/></svg><span id="saveTxt">Uložiť</span></button>
+      <svg class="glass" id="glass" viewBox="0 0 120 160" aria-label="Podiel príjmu, ktorý zostáva">
+        <defs><clipPath id="gclip"><rect x="8" y="8" width="104" height="144" rx="28"/></clipPath></defs>
+        <rect class="gl-bg" x="8" y="8" width="104" height="144" rx="28"/>
+        <g clip-path="url(#gclip)"><g id="liq" style="transform:translateY(152px)"><path class="w2" id="w2"/><path class="w1" id="w1"/></g></g>
+        <rect class="gl-stroke" x="8" y="8" width="104" height="144" rx="28"/>
+        <text x="60" y="88" id="glPct">–</text>
+      </svg>
+    </div>
+    <div class="bento">
+      <div class="tile"><small><svg class="i"><use href="#i-in"/></svg>Príjmy</small><b class="num" id="tIn" data-v="0">0 €</b><em id="tInE">tento mesiac</em></div>
+      <div class="tile"><small><svg class="i"><use href="#i-out"/></svg>Výdavky</small><b class="num" id="tOut" data-v="0">0 €</b><em id="tOutE">tento mesiac</em></div>
+      <div class="tile tap" id="tRec" data-go="set"><small><svg class="i"><use href="#i-repeat"/></svg>Pravidelné platby</small><b id="tRecV">–</b><div class="minibar"><i id="tRecBar" style="width:0"></i></div></div>
+      <div class="tile accent tap" data-go="sum"><small><svg class="i"><use href="#i-chart"/></svg>Najviac idú na</small><b id="tTop">–</b><em id="tTopE">Ťuknite pre celý prehľad</em></div>
     </div>
     <div class="card" id="recCard" style="display:none">
-      <h2>Pravidelné platby<small id="recSub"></small></h2>
+      <h2>Pravidelné platby</h2><p class="sub" id="recSub"></p>
       <div id="recList"></div>
-      <button class="btn out" id="recAll">Zapísať všetky naraz</button>
+      <button class="btn ghost" id="recAll">Zapísať všetky naraz</button>
     </div>
-    <div class="card"><h2>Posledné záznamy<small>Ťuknutím záznam upravíte</small></h2><div id="recent"></div></div>
+    <div class="card"><h2>Posledné záznamy</h2><p class="sub">Ťuknutím záznam upravíte</p><div id="recent"></div></div>
   </section>
 
   <!-- PREHĽAD -->
   <section class="view" id="v-sum">
     <div class="seg" id="perSeg">
-      <button data-p="m" class="on">Mesiac</button>
-      <button data-p="q">Kvartál</button>
-      <button data-p="h">Polrok</button>
-      <button data-p="y">Rok</button>
+      <button data-p="m" class="on">Mesiac</button><button data-p="q">Kvartál</button><button data-p="h">Polrok</button><button data-p="y">Rok</button>
     </div>
     <div class="pnav"><button id="prev" aria-label="Predchádzajúce obdobie"><svg class="i"><use href="#i-left"/></svg></button><b id="plabel"></b><button id="next" aria-label="Nasledujúce obdobie"><svg class="i"><use href="#i-right"/></svg></button></div>
-    <div class="result">
-      <small>Zostalo vám</small>
-      <div class="big num" id="kBal">0 €</div>
-      <div class="row">
-        <div><small>Príjmy</small><b class="num" id="kIn"></b><em id="kInD"></em></div>
-        <div><small>Výdavky</small><b class="num" id="kOut"></b><em id="kOutD"></em></div>
-        <div><small>Miera úspor</small><b class="num" id="kRate"></b><em id="kAvg"></em></div>
-      </div>
+    <div class="sumhead">
+      <div class="eyebrow">Zostalo vám</div>
+      <div class="kinetic num" id="kBal" data-v="0">0 €</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Príjmy</small><b class="num" id="kIn"></b><em id="kInD"></em></div>
+      <div class="stat"><small>Výdavky</small><b class="num" id="kOut"></b><em id="kOutD"></em></div>
+      <div class="stat"><small>Miera úspor</small><b class="num" id="kRate"></b><em id="kAvg"></em></div>
+    </div>
+    <div class="card">
+      <h2>Tok peňazí</h2><p class="sub">Kam tečú vaše príjmy. Ťuknite na kategóriu.</p>
+      <div class="flowwrap"><canvas id="flow"></canvas></div>
+      <div class="detail" id="detail"></div>
     </div>
     <div class="tip" id="tip"></div>
-    <div class="card" id="trendCard"><h2>Vývoj po mesiacoch</h2><div class="chart" id="chart"></div>
-      <div class="legend"><span class="li">Príjmy</span><span class="lo">Výdavky</span></div></div>
-    <div class="card"><h2>Kam tečú peniaze</h2><div id="catBars"></div></div>
-    <div class="card"><h2>Odkiaľ prichádzajú</h2><div id="inBars"></div></div>
+    <div class="card"><h2 id="chartTitle">Priebeh mesiaca</h2><p class="sub" id="chartSub">Potiahnite prstom po grafe</p>
+      <svg id="chart"></svg>
+      <div class="legend" id="chartLegend"></div></div>
+    <div class="card" id="limCard" style="display:none"><h2>Limity</h2><p class="sub">Koľko ste minuli z nastaveného stropu</p><div class="rings" id="rings"></div></div>
+    <p class="hint">Tip: medzi obdobiami môžete listovať aj potiahnutím do strany</p>
   </section>
 
   <!-- HISTÓRIA -->
   <section class="view" id="v-hist">
     <div class="card">
-      <h2>Všetky záznamy</h2>
+      <h2>Všetky záznamy</h2><p class="sub">Ťuknutím záznam upravíte</p>
       <div class="search"><svg class="i"><use href="#i-search"/></svg><input class="t" id="q" placeholder="Hľadať poznámku alebo kategóriu" autocomplete="off"></div>
       <select class="t" id="histMonth"></select>
       <div id="hist"></div>
@@ -229,21 +275,21 @@ nav button.on .pill{background:var(--lime)}
   <!-- NASTAVENIA -->
   <section class="view" id="v-set">
     <div class="card">
-      <h2>Pravidelné platby<small>Nájom, energie, mzda… Každý mesiac ich zapíšete jedným ťuknutím.</small></h2>
+      <h2>Pravidelné platby</h2><p class="sub">Nájom, energie, mzda… Každý mesiac ich zapíšete jedným ťuknutím.</p>
       <div id="recSet"></div>
-      <button class="btn out" id="recAdd"><svg class="i"><use href="#i-plus"/></svg>Pridať pravidelnú platbu</button>
+      <button class="btn ghost" id="recAdd"><svg class="i"><use href="#i-plus"/></svg>Pridať pravidelnú platbu</button>
     </div>
     <div class="card">
-      <h2>Mesačné limity<small>Strop pre kategórie, ktoré chcete strážiť.</small></h2>
+      <h2>Mesačné limity</h2><p class="sub">Strop pre kategórie, ktoré chcete strážiť.</p>
       <div id="limits"></div>
     </div>
     <div class="card">
       <h2>Záloha údajov</h2>
       <p class="note">Údaje sú uložené <b>iba v tomto telefóne</b>. Nikto iný ich nevidí, ani váš poradca. Zálohu si spravte raz za mesiac, aby ste o ne neprišli pri výmene telefónu.</p>
       <p class="note" id="lastBk"></p>
-      <button class="btn sec" id="exp"><svg class="i"><use href="#i-save"/></svg>Uložiť zálohu</button>
-      <button class="btn out" id="csv">Export do Excelu (CSV)</button>
-      <button class="btn out" id="impBtn">Obnoviť zo zálohy</button>
+      <button class="btn" id="exp"><svg class="i"><use href="#i-save"/></svg>Uložiť zálohu</button>
+      <button class="btn ghost" id="csv">Export do Excelu (CSV)</button>
+      <button class="btn ghost" id="impBtn">Obnoviť zo zálohy</button>
       <input type="file" id="imp" accept=".json,application/json" hidden>
     </div>
     <div class="card">
@@ -251,7 +297,7 @@ nav button.on .pill{background:var(--lime)}
       <p class="note"><b>iPhone (Safari):</b> ikona Zdieľať → „Pridať na plochu“.<br><b>Android (Chrome):</b> menu ⋮ → „Pridať na plochu“.<br>Appku potom otvárajte vždy cez ikonu na ploche.</p>
     </div>
     <div class="contact">
-      <h2>Chcete z rozpočtu <em>viac</em>?</h2>
+      <h2>Chcete z rozpočtu viac?</h2>
       <p>Keď viete, kam vám tečú peniaze, je čas nechať ich pracovať. Rada vám poradím.</p>
       <a class="btn" href="https://calendly.com/zuzana-setnicka/konzultacia" target="_blank" rel="noopener">Rezervovať konzultáciu</a>
     </div>
@@ -260,16 +306,33 @@ nav button.on .pill{background:var(--lime)}
   </section>
 </div>
 
-<nav><div>
-  <button data-v="add" class="on"><span class="pill"><svg class="i"><use href="#i-plus"/></svg></span>Pridať</button>
-  <button data-v="sum"><span class="pill"><svg class="i"><use href="#i-chart"/></svg></span>Prehľad</button>
-  <button data-v="hist"><span class="pill"><svg class="i"><use href="#i-list"/></svg></span>História</button>
-  <button data-v="set"><span class="pill"><svg class="i"><use href="#i-sliders"/></svg></span>Nastavenia</button>
+<nav><div class="bar">
+  <button data-v="home" class="on"><svg class="i"><use href="#i-home"/></svg>Domov</button>
+  <button data-v="sum"><svg class="i"><use href="#i-chart"/></svg>Prehľad</button>
+  <button class="fab" id="fab" aria-label="Pridať záznam"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button data-v="hist"><svg class="i"><use href="#i-list"/></svg>História</button>
+  <button data-v="set"><svg class="i"><use href="#i-sliders"/></svg>Nastavenia</button>
 </div></nav>
 
-<div class="sheet" id="recSheet"><div class="in">
+<!-- PRIDAŤ / UPRAVIŤ -->
+<div class="sheet" id="addSheet"><div class="scrim" data-close></div><div class="in">
+  <div class="grab"></div>
+  <div class="seg" id="typeSeg"><button data-t="out" class="on">Výdavok</button><button data-t="in">Príjem</button></div>
+  <div class="amount out" id="amtWrap"><input id="amt" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="Suma"><span>€</span></div>
+  <div class="cats" id="cats"></div>
+  <div class="grid2">
+    <div><label class="f" for="date">Dátum</label><input type="date" class="t" id="date"></div>
+    <div><label class="f" for="note">Poznámka</label><input class="t" id="note" placeholder="nepovinné" maxlength="80"></div>
+  </div>
+  <button class="btn" id="save"><svg class="i"><use href="#i-check"/></svg><span id="saveTxt">Uložiť</span></button>
+  <button class="btn danger" id="delEdit" style="display:none;margin-top:10px">Zmazať záznam</button>
+</div></div>
+
+<!-- PRAVIDELNÁ PLATBA -->
+<div class="sheet" id="recSheet"><div class="scrim" data-close></div><div class="in">
+  <div class="grab"></div>
   <h2 id="recTitle">Pravidelná platba</h2>
-  <div class="seg" id="rType" style="margin-top:14px"><button data-t="out" class="on">Výdavok</button><button data-t="in">Príjem</button></div>
+  <div class="seg" id="rType"><button data-t="out" class="on">Výdavok</button><button data-t="in">Príjem</button></div>
   <label class="f" for="rName">Názov</label><input class="t" id="rName" placeholder="napr. Nájom, Netflix, Výplata" maxlength="40">
   <div class="grid2">
     <div><label class="f" for="rAmt">Suma (€)</label><input class="t" id="rAmt" inputmode="decimal" placeholder="0,00"></div>
@@ -278,9 +341,9 @@ nav button.on .pill{background:var(--lime)}
   <label class="f" for="rCat">Kategória</label><select class="t" id="rCat"></select>
   <button class="btn" id="rSave">Uložiť</button>
   <button class="btn danger" id="rDel" style="margin-top:10px">Odstrániť</button>
-  <button class="btn out" id="rClose">Zavrieť</button>
 </div></div>
 
+<canvas id="burst"></canvas>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn"></button></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -292,7 +355,7 @@ nav button.on .pill{background:var(--lime)}
   <symbol id="i-kid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/></symbol>
   <symbol id="i-health" viewBox="0 0 24 24"><path d="M20.4 5.6a5 5 0 0 0-7.1 0L12 6.9l-1.3-1.3a5 5 0 0 0-7.1 7.1L12 21l8.4-8.3a5 5 0 0 0 0-7.1z"/></symbol>
   <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z"/></symbol>
-  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 4 2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 0 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/></symbol>
@@ -315,9 +378,10 @@ nav button.on .pill{background:var(--lime)}
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol>
-  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7 7 7-7"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7-7 7 7"/></symbol>
 </svg>
 
 <script>
@@ -331,8 +395,9 @@ const CATS={
       ["bonus","star","Bonus"],["vrat","back","Vratky"],["dar","gift","Dar"],["ine","box","Iné"]]
 };
 const KEY="gs_rozpocet_v1";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $=s=>document.querySelector(s);
-const ico=(n,cls="i")=>`<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const catOf=(t,id)=>(CATS[t]||CATS.out).find(c=>c[0]===id)||(CATS[t]||CATS.out).slice(-1)[0];
 const MES=["január","február","marec","apríl","máj","jún","júl","august","september","október","november","december"];
 const MS=["jan","feb","mar","apr","máj","jún","júl","aug","sep","okt","nov","dec"];
@@ -343,9 +408,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const nf2=new Intl.NumberFormat("sk-SK",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});
 const nf0=new Intl.NumberFormat("sk-SK",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 const fmt=n=>(Math.abs(n%1)>0.004?nf2:nf0).format(n);
+const sfmt=n=>(n<0?"−":"")+fmt(Math.abs(n));
 const parseAmt=s=>{s=String(s||"").replace(/[\s €]/g,"");if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(/,/g,".");
   const v=parseFloat(s);return isFinite(v)?Math.round(v*100)/100:NaN;};
 const lastDay=(y,m)=>new Date(y,m+1,0).getDate();
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}};
 
 /* ===== Úložisko ===== */
 let S=load();
@@ -363,79 +430,16 @@ let toastT;
 function toast(m,btn,fn){$("#toastMsg").textContent=m;const b=$("#toastBtn");b.textContent=btn||"";b.style.display=btn?"":"none";b.onclick=()=>{fn&&fn();$("#toast").classList.remove("on");};
   $("#toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").classList.remove("on"),btn?5000:2200);}
 
-/* ===== Pridať / upraviť ===== */
-let type="out",cat="jedlo",editId=null;
-function drawCats(){$("#cats").innerHTML=CATS[type].map(c=>`<button class="cat${c[0]===cat?" on":""}" data-c="${c[0]}">${ico(c[1])}${c[2]}</button>`).join("");}
-$("#cats").onclick=e=>{const b=e.target.closest(".cat");if(!b)return;cat=b.dataset.c;drawCats();};
-function setType(t,keepCat){type=t;if(!keepCat)cat=t==="out"?"jedlo":"mzda";[...$("#typeSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.t===t));drawCats();}
-$("#typeSeg").onclick=e=>{const b=e.target.closest("button");if(b)setType(b.dataset.t);};
-function resetForm(){editId=null;$("#amt").value="";$("#note").value="";$("#date").value=iso(new Date());$("#editBar").classList.remove("on");$("#saveTxt").textContent="Uložiť";}
-function startEdit(id){const x=S.tx.find(t=>t.id===id);if(!x)return;go("add");editId=id;setType(x.t,true);cat=x.c;drawCats();
-  $("#amt").value=String(x.a).replace(".",",");$("#date").value=x.d;$("#note").value=x.n||"";$("#editBar").classList.add("on");$("#saveTxt").textContent="Uložiť zmeny";window.scrollTo({top:0,behavior:"smooth"});}
-$("#cancelEdit").onclick=()=>{resetForm();setType("out");};
-$("#save").onclick=()=>{
-  const v=parseAmt($("#amt").value);
-  if(!(v>0)){toast("Zadajte sumu");$("#amt").focus();return;}
-  const d=$("#date").value||iso(new Date()),n=$("#note").value.trim();
-  if(editId){const x=S.tx.find(t=>t.id===editId);if(x)Object.assign(x,{t:type,c:cat,a:v,d,n});persist();toast("Zmeny uložené");resetForm();}
-  else{S.tx.push({id:uid(),t:type,c:cat,a:v,d,n});persist();toast(type==="out"?"Výdavok uložený":"Príjem uložený");$("#amt").value="";$("#note").value="";}
-  render();
-};
-$("#amt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#save").click();}});
+/* ===== Pohyblivé čísla ===== */
+function countUp(el,to,f=sfmt){
+  const from=parseFloat(el.dataset.v)||0;el.dataset.v=to;
+  if(RM||Math.abs(from-to)<0.005){el.textContent=f(to);return;}
+  const t0=performance.now(),d=750;
+  const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3),v=from+(to-from)*e;
+    el.textContent=k<1?f(Math.round(v)):f(to);if(k<1)requestAnimationFrame(step);};
+  requestAnimationFrame(step);}
 
-function txRow(x){const c=catOf(x.t,x.c);const [,m,d]=x.d.split("-");
-  return `<div class="tx" data-edit="${x.id}"><div class="ic${x.t==="in"?" in":""}">${ico(c[1])}</div><div class="mid"><b>${esc(x.n||c[2])}</b><small>${+d}. ${MS[+m-1]} · ${c[2]}${x.rid?" · pravidelná":""}</small></div>
-  <div class="amt num ${x.t==="in"?"pos":""}">${x.t==="in"?"+":"−"}${fmt(x.a)}</div><button class="del" data-del="${x.id}" aria-label="Zmazať">${ico("x")}</button></div>`;}
-document.addEventListener("click",e=>{
-  const del=e.target.closest("[data-del]");
-  if(del){e.stopPropagation();const i=S.tx.findIndex(x=>x.id===del.dataset.del);if(i<0)return;const [rm]=S.tx.splice(i,1);
-    if(editId===rm.id)resetForm();persist();render();toast("Záznam zmazaný","Vrátiť",()=>{S.tx.push(rm);persist();render();});return;}
-  const ed=e.target.closest("[data-edit]");if(ed){startEdit(ed.dataset.edit);return;}
-  const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);
-});
-const sorted=()=>[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)||String(b.id).localeCompare(String(a.id)));
-
-/* ===== Pravidelné platby ===== */
-const curYM=()=>iso(new Date()).slice(0,7);
-const recDone=(r,ym)=>S.tx.some(x=>x.rid===r.id&&x.d.startsWith(ym));
-function recDate(r){const n=new Date();const day=Math.min(Math.max(1,r.day||1),lastDay(n.getFullYear(),n.getMonth()));return curYM()+"-"+pad(day);}
-function addRec(r){S.tx.push({id:uid(),t:r.t,c:r.c,a:r.a,d:recDate(r),n:r.name,rid:r.id});}
-function drawRec(){
-  const ym=curYM(),n=new Date();
-  if(!S.rec.length){$("#recCard").style.display="none";}
-  else{$("#recCard").style.display="";
-    const open=S.rec.filter(r=>!recDone(r,ym));
-    $("#recSub").textContent=open.length?`${cap(MES[n.getMonth()])}: nezapísané ${open.length} z ${S.rec.length}`:`${cap(MES[n.getMonth()])}: všetko zapísané`;
-    $("#recList").innerHTML=S.rec.map(r=>{const c=catOf(r.t,r.c);const done=recDone(r,ym);
-      return `<div class="rec"><div class="ic${r.t==="in"?" in":""}">${ico(c[1])}</div><div class="mid"><b>${esc(r.name)}</b><small>${r.day}. deň · <span class="num">${r.t==="in"?"+":"−"}${fmt(r.a)}</span></small></div>
-      ${done?`<span class="done">${ico("check")}Zapísané</span>`:`<button class="btn sm" data-rec="${r.id}">Zapísať</button>`}</div>`;}).join("");
-    $("#recAll").style.display=open.length>1?"":"none";}
-  $("#recSet").innerHTML=S.rec.length?S.rec.map(r=>{const c=catOf(r.t,r.c);return `<div class="rec" data-redit="${r.id}" style="cursor:pointer"><div class="ic${r.t==="in"?" in":""}">${ico(c[1])}</div><div class="mid"><b>${esc(r.name)}</b><small>${r.day}. deň v mesiaci · ${c[2]}</small></div><span class="num ${r.t==="in"?"pos":""}">${r.t==="in"?"+":"−"}${fmt(r.a)}</span></div>`;}).join("")
-    :`<div class="empty">Zatiaľ žiadne. Pridajte si napríklad nájom, energie alebo výplatu.</div>`;
-}
-$("#recList").onclick=e=>{const b=e.target.closest("[data-rec]");if(!b)return;const r=S.rec.find(x=>x.id===b.dataset.rec);if(!r)return;addRec(r);persist();render();toast(`${r.name} zapísané`);};
-$("#recAll").onclick=()=>{const ym=curYM();let k=0;S.rec.forEach(r=>{if(!recDone(r,ym)){addRec(r);k++;}});persist();render();toast(`Zapísané platby: ${k}`);};
-let rEdit=null,rType="out";
-function fillRecCats(sel){$("#rCat").innerHTML=CATS[rType].map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("");if(sel)$("#rCat").value=sel;}
-function setRType(t){rType=t;[...$("#rType").children].forEach(x=>x.classList.toggle("on",x.dataset.t===t));fillRecCats();}
-$("#rType").onclick=e=>{const b=e.target.closest("button");if(b)setRType(b.dataset.t);};
-function openRec(id){rEdit=id;const r=S.rec.find(x=>x.id===id);setRType(r?r.t:"out");fillRecCats(r?r.c:(rType==="out"?"byv":"mzda"));
-  $("#rName").value=r?r.name:"";$("#rAmt").value=r?String(r.a).replace(".",","):"";$("#rDay").value=r?r.day:"";
-  $("#recTitle").textContent=r?"Upraviť platbu":"Nová pravidelná platba";$("#rDel").style.display=r?"":"none";$("#recSheet").classList.add("on");}
-$("#recAdd").onclick=()=>openRec(null);
-$("#recSet").onclick=e=>{const r=e.target.closest("[data-redit]");if(r)openRec(r.dataset.redit);};
-$("#rClose").onclick=()=>$("#recSheet").classList.remove("on");
-$("#recSheet").onclick=e=>{if(e.target.id==="recSheet")$("#recSheet").classList.remove("on");};
-$("#rSave").onclick=()=>{const a=parseAmt($("#rAmt").value),day=parseInt($("#rDay").value,10),name=$("#rName").value.trim();
-  if(!name){toast("Zadajte názov");return;}if(!(a>0)){toast("Zadajte sumu");return;}if(!(day>=1&&day<=31)){toast("Deň musí byť 1 až 31");return;}
-  const o={t:rType,c:$("#rCat").value,a,day,name};
-  if(rEdit){Object.assign(S.rec.find(x=>x.id===rEdit),o);}else S.rec.push({id:uid(),...o});
-  persist();$("#recSheet").classList.remove("on");render();toast("Pravidelná platba uložená");};
-$("#rDel").onclick=()=>{const i=S.rec.findIndex(x=>x.id===rEdit);if(i<0)return;const [rm]=S.rec.splice(i,1);persist();$("#recSheet").classList.remove("on");render();
-  toast("Platba odstránená","Vrátiť",()=>{S.rec.splice(i,0,rm);persist();render();});};
-
-/* ===== Obdobia a prehľad ===== */
-let per="m",off=0;
+/* ===== Obdobia ===== */
 function range(p,o){const now=new Date();const len={m:1,q:3,h:6,y:12}[p];
   const idx=now.getFullYear()*12+Math.floor(now.getMonth()/len)*len+o*len;
   const sy=Math.floor(idx/12),sm=idx%12,ei=idx+len-1,ey=Math.floor(ei/12),em=ei%12;
@@ -444,41 +448,283 @@ function range(p,o){const now=new Date();const len={m:1,q:3,h:6,y:12}[p];
   return {from,to,label,len,sy,sm};}
 const inR=(r,x)=>x.d>=r.from&&x.d<=r.to;
 function totals(r){let i=0,o=0;for(const x of S.tx)if(inR(r,x)){if(x.t==="in")i+=x.a;else o+=x.a;}return {i,o};}
-// počet mesiacov obdobia, ktoré už ubehli a odkedy klient zapisuje (pre priemery a limity)
+function byCat(t,r){const m={};for(const x of S.tx)if(x.t===t&&inR(r,x))m[x.c]=(m[x.c]||0)+x.a;return Object.entries(m).sort((a,b)=>b[1]-a[1]);}
+// mesiace obdobia, ktoré už ubehli a odkedy klient zapisuje (pre priemery a limity)
 function monthsElapsed(r){const n=new Date();let start=r.sy*12+r.sm,end=Math.min(start+r.len-1,n.getFullYear()*12+n.getMonth());
   if(S.tx.length){const f=S.tx.reduce((m,x)=>x.d<m?x.d:m,"9999");start=Math.max(start,+f.slice(0,4)*12+(+f.slice(5,7))-1);}
   return Math.max(0,end-start+1);}
-$("#perSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;per=b.dataset.p;off=0;[...$("#perSeg").children].forEach(x=>x.classList.toggle("on",x===b));drawSum();};
-$("#prev").onclick=()=>{off--;drawSum();};$("#next").onclick=()=>{if(off<0){off++;drawSum();}};
-function delta(cur,prev,goodUp){if(!prev||!cur)return "";const d=(cur-prev)/prev*100;if(Math.abs(d)<1)return "ako minule";
-  return `${d>0?"▲":"▼"} ${Math.abs(d).toFixed(0)} % vs. minule`;}
-function bars(el,t,r,useLimits){
-  const m={};for(const x of S.tx)if(x.t===t&&inR(r,x))m[x.c]=(m[x.c]||0)+x.a;
-  const arr=Object.entries(m).sort((a,b)=>b[1]-a[1]);const tot=arr.reduce((s,a)=>s+a[1],0);
-  const mon=Math.max(1,monthsElapsed(r));
-  if(!arr.length){el.innerHTML=`<div class="empty">Za toto obdobie zatiaľ nič.</div>`;return arr;}
-  el.innerHTML=arr.map(([k,v])=>{const c=catOf(t,k);let lim="",over=false;
-    if(useLimits&&S.limits[k]>0){const L=S.limits[k]*mon;const left=L-v;over=left<0;
-      lim=`<div class="lim ${over?"neg":"pos"}">${over?"Limit prekročený o "+fmt(-left):"Z limitu ostáva "+fmt(left)}</div>`;}
-    return `<div class="bar"><div class="top"><span>${ico(c[1])}${c[2]}</span><span class="num">${fmt(v)}</span></div>
-    <div class="track"><div class="fill${t==="in"?" in":""}${over?" over":""}" style="width:${Math.max(2,v/arr[0][1]*100)}%"></div></div>
-    <small>${(v/tot*100).toFixed(0)} % z celku${r.len>1?" · "+fmt(v/mon)+" mesačne":""}</small>${lim}</div>`;}).join("");
-  return arr;}
+
+/* ===== Pridať / upraviť (spodný panel) ===== */
+let type="out",cat="jedlo",editId=null;
+function drawCats(){$("#cats").innerHTML=CATS[type].map(c=>`<button class="cat${c[0]===cat?" on":""}" data-c="${c[0]}">${ico(c[1])}${c[2]}</button>`).join("");}
+$("#cats").onclick=e=>{const b=e.target.closest(".cat");if(!b)return;cat=b.dataset.c;drawCats();buzz();};
+function setType(t,keep){type=t;if(!keep)cat=t==="out"?"jedlo":"mzda";[...$("#typeSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.t===t));$("#amtWrap").classList.toggle("out",t==="out");drawCats();}
+$("#typeSeg").onclick=e=>{const b=e.target.closest("button");if(b)setType(b.dataset.t);};
+function openSheet(id){$(id).classList.add("on");}
+function closeSheet(id){$(id).classList.remove("on");}
+document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target.hasAttribute("data-close"))s.classList.remove("on");}));
+function openAdd(id){
+  editId=id||null;const x=id&&S.tx.find(t=>t.id===id);
+  if(x){setType(x.t,true);cat=x.c;drawCats();$("#amt").value=String(x.a).replace(".",",");$("#date").value=x.d;$("#note").value=x.n||"";}
+  else{setType(type);$("#amt").value="";$("#note").value="";$("#date").value=iso(new Date());}
+  $("#saveTxt").textContent=x?"Uložiť zmeny":"Uložiť";$("#delEdit").style.display=x?"":"none";
+  fitAmt();openSheet("#addSheet");if(!x)setTimeout(()=>$("#amt").focus(),380);}
+$("#fab").onclick=()=>{buzz();openAdd();};
+$("#save").onclick=()=>{
+  const v=parseAmt($("#amt").value);
+  if(!(v>0)){toast("Zadajte sumu");$("#amt").focus();return;}
+  const d=$("#date").value||iso(new Date()),n=$("#note").value.trim();
+  if(editId){const x=S.tx.find(t=>t.id===editId);if(x)Object.assign(x,{t:type,c:cat,a:v,d,n});persist();toast("Zmeny uložené");}
+  else{S.tx.push({id:uid(),t:type,c:cat,a:v,d,n});persist();toast(type==="out"?`Výdavok ${fmt(v)} uložený`:`Príjem ${fmt(v)} uložený`);burst();}
+  buzz();$("#amt").blur();closeSheet("#addSheet");editId=null;render();
+};
+const fitAmt=()=>{const v=$("#amt").value;$("#amt").style.width=Math.max(1.2,(v||"0").length*0.62+.4)+"em";};$("#amt").addEventListener("input",fitAmt);
+$("#amt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#save").click();}});
+$("#delEdit").onclick=()=>{if(editId)delTx(editId);closeSheet("#addSheet");editId=null;};
+function delTx(id){const i=S.tx.findIndex(x=>x.id===id);if(i<0)return;const [rm]=S.tx.splice(i,1);persist();render();
+  toast("Záznam zmazaný","Vrátiť",()=>{S.tx.push(rm);persist();render();});}
+
+function txRow(x){const c=catOf(x.t,x.c);const [,m,d]=x.d.split("-");
+  return `<div class="tx" data-edit="${x.id}"><div class="ic${x.t==="in"?" in":""}">${ico(c[1])}</div><div class="mid"><b>${esc(x.n||c[2])}</b><small>${+d}. ${MS[+m-1]} · ${c[2]}${x.rid?" · pravidelná":""}</small></div>
+  <div class="amt num ${x.t==="in"?"pos":""}">${x.t==="in"?"+":"−"}${fmt(x.a)}</div><button class="del" data-del="${x.id}" aria-label="Zmazať">${ico("x")}</button></div>`;}
+document.addEventListener("click",e=>{
+  const del=e.target.closest("[data-del]");if(del){e.stopPropagation();delTx(del.dataset.del);return;}
+  const ed=e.target.closest("[data-edit]");if(ed){openAdd(ed.dataset.edit);return;}
+  const g=e.target.closest("[data-go]");if(g)go(g.dataset.go);
+});
+const sorted=()=>[...S.tx].sort((a,b)=>b.d.localeCompare(a.d)||String(b.id).localeCompare(String(a.id)));
+
+/* ===== Konfety pri uložení ===== */
+function burst(){if(RM)return;const c=$("#burst"),x=c.getContext("2d"),dpr=devicePixelRatio||1;
+  c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.scale(dpr,dpr);
+  const fb=$("#fab").getBoundingClientRect(),ox=fb.left+fb.width/2,oy=fb.top;
+  const P=Array.from({length:46},()=>{const a=-Math.PI/2+(Math.random()-.5)*2.2,s=4+Math.random()*7;return{x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:1.5+Math.random()*3,l:1}});
+  const step=()=>{x.clearRect(0,0,innerWidth,innerHeight);let alive=0;
+    for(const p of P){p.vy+=.22;p.x+=p.vx;p.y+=p.vy;p.l-=.018;if(p.l>0){alive++;x.globalAlpha=p.l;x.fillStyle="#C5F04A";x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}}
+    x.globalAlpha=1;if(alive)requestAnimationFrame(step);else x.clearRect(0,0,innerWidth,innerHeight);};
+  requestAnimationFrame(step);}
+
+/* ===== Hviezdy v hlavnej karte ===== */
+(function stars(){const c=$("#stars");if(!c)return;const x=c.getContext("2d");let W,H,pts=[];
+  function size(){const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;W=r.width;H=r.height;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+    pts=Array.from({length:42},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,v:Math.random()*.25+.05,a:Math.random()}));}
+  size();addEventListener("resize",size);
+  const draw=()=>{x.clearRect(0,0,W,H);for(const p of pts){p.y-=p.v;if(p.y<-2){p.y=H+2;p.x=Math.random()*W;}p.a+=.02;
+    x.globalAlpha=.25+.35*Math.abs(Math.sin(p.a));x.fillStyle="#C5F04A";x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();}
+    x.globalAlpha=1;if(!RM)requestAnimationFrame(draw);};draw();})();
+
+/* ===== Pohár (koľko z príjmu zostáva) ===== */
+function wavePath(amp,off){let d="M0 "+(amp*Math.sin(off));for(let X=0;X<=240;X+=6)d+=` L${X} ${(amp*Math.sin(X/120*2*Math.PI+off)).toFixed(2)}`;return d+" L240 200 L0 200 Z";}
+$("#w1").setAttribute("d",wavePath(5,0));$("#w2").setAttribute("d",wavePath(7,1.6));
+function setGlass(inc,bal){
+  const g=$("#glass");let lvl,label;
+  if(!inc){lvl=0;label="–";}else{const p=bal/inc;lvl=Math.max(0,Math.min(1,p));label=Math.round(p*100)+" %";}
+  g.classList.toggle("neg",inc>0&&bal<0);if(inc>0&&bal<0)lvl=.12;
+  $("#liq").style.transform=`translateY(${(152-lvl*144).toFixed(1)}px)`;$("#glPct").textContent=label;}
+
+/* ===== Pravidelné platby ===== */
+const curYM=()=>iso(new Date()).slice(0,7);
+const recDone=(r,ym)=>S.tx.some(x=>x.rid===r.id&&x.d.startsWith(ym));
+function recDate(r){const n=new Date();const day=Math.min(Math.max(1,r.day||1),lastDay(n.getFullYear(),n.getMonth()));return curYM()+"-"+pad(day);}
+function addRec(r){S.tx.push({id:uid(),t:r.t,c:r.c,a:r.a,d:recDate(r),n:r.name,rid:r.id});}
+function drawRec(){
+  const ym=curYM(),n=new Date(),open=S.rec.filter(r=>!recDone(r,ym));
+  $("#tRecV").textContent=S.rec.length?`${S.rec.length-open.length} z ${S.rec.length}`:"Nastaviť";
+  $("#tRecBar").style.width=S.rec.length?((S.rec.length-open.length)/S.rec.length*100)+"%":"0";
+  $("#tRec").dataset.go=S.rec.length&&open.length?"home":"set";
+  if(!S.rec.length)$("#recCard").style.display="none";
+  else{$("#recCard").style.display="";
+    $("#recSub").textContent=open.length?`${cap(MES[n.getMonth()])}: nezapísané ${open.length} z ${S.rec.length}`:`${cap(MES[n.getMonth()])}: všetko zapísané`;
+    $("#recList").innerHTML=S.rec.map(r=>{const c=catOf(r.t,r.c);const done=recDone(r,ym);
+      return `<div class="rec"><div class="ic${r.t==="in"?" in":""}">${ico(c[1])}</div><div class="mid"><b>${esc(r.name)}</b><small>${r.day}. deň · <span class="num">${r.t==="in"?"+":"−"}${fmt(r.a)}</span></small></div>
+      ${done?`<span class="done">${ico("check")}Zapísané</span>`:`<button class="btn sm" data-rec="${r.id}">Zapísať</button>`}</div>`;}).join("");
+    $("#recAll").style.display=open.length>1?"":"none";}
+  $("#recSet").innerHTML=S.rec.length?S.rec.map(r=>{const c=catOf(r.t,r.c);return `<div class="rec" data-redit="${r.id}" style="cursor:pointer"><div class="ic${r.t==="in"?" in":""}">${ico(c[1])}</div><div class="mid"><b>${esc(r.name)}</b><small>${r.day}. deň v mesiaci · ${c[2]}</small></div><span class="num ${r.t==="in"?"pos":""}">${r.t==="in"?"+":"−"}${fmt(r.a)}</span></div>`;}).join("")
+    :`<div class="empty">Zatiaľ žiadne. Pridajte si napríklad nájom, energie alebo výplatu.</div>`;}
+$("#tRec").addEventListener("click",()=>{if($("#tRec").dataset.go==="home")$("#recCard").scrollIntoView({behavior:"smooth",block:"center"});});
+$("#recList").onclick=e=>{const b=e.target.closest("[data-rec]");if(!b)return;const r=S.rec.find(x=>x.id===b.dataset.rec);if(!r)return;addRec(r);persist();buzz();render();toast(`${r.name} zapísané`);};
+$("#recAll").onclick=()=>{const ym=curYM();let k=0;S.rec.forEach(r=>{if(!recDone(r,ym)){addRec(r);k++;}});persist();buzz();burst();render();toast(`Zapísané platby: ${k}`);};
+let rEdit=null,rType="out";
+function fillRecCats(sel){$("#rCat").innerHTML=CATS[rType].map(c=>`<option value="${c[0]}">${c[2]}</option>`).join("");if(sel)$("#rCat").value=sel;}
+function setRType(t){rType=t;[...$("#rType").children].forEach(x=>x.classList.toggle("on",x.dataset.t===t));fillRecCats();}
+$("#rType").onclick=e=>{const b=e.target.closest("button");if(b)setRType(b.dataset.t);};
+function openRec(id){rEdit=id;const r=S.rec.find(x=>x.id===id);setRType(r?r.t:"out");fillRecCats(r?r.c:(rType==="out"?"byv":"mzda"));
+  $("#rName").value=r?r.name:"";$("#rAmt").value=r?String(r.a).replace(".",","):"";$("#rDay").value=r?r.day:"";
+  $("#recTitle").textContent=r?"Upraviť platbu":"Nová pravidelná platba";$("#rDel").style.display=r?"":"none";openSheet("#recSheet");}
+$("#recAdd").onclick=()=>openRec(null);
+$("#recSet").onclick=e=>{const r=e.target.closest("[data-redit]");if(r)openRec(r.dataset.redit);};
+$("#rSave").onclick=()=>{const a=parseAmt($("#rAmt").value),day=parseInt($("#rDay").value,10),name=$("#rName").value.trim();
+  if(!name){toast("Zadajte názov");return;}if(!(a>0)){toast("Zadajte sumu");return;}if(!(day>=1&&day<=31)){toast("Deň musí byť 1 až 31");return;}
+  const o={t:rType,c:$("#rCat").value,a,day,name};
+  if(rEdit){Object.assign(S.rec.find(x=>x.id===rEdit),o);}else S.rec.push({id:uid(),...o});
+  persist();closeSheet("#recSheet");render();toast("Pravidelná platba uložená");};
+$("#rDel").onclick=()=>{const i=S.rec.findIndex(x=>x.id===rEdit);if(i<0)return;const [rm]=S.rec.splice(i,1);persist();closeSheet("#recSheet");render();
+  toast("Platba odstránená","Vrátiť",()=>{S.rec.splice(i,0,rm);persist();render();});};
+
+/* ===== Domov ===== */
+function drawHome(){
+  const n=new Date(),r=range("m",0),t=totals(r),bal=t.i-t.o;
+  $("#hMonth").textContent=`${MES[n.getMonth()]} ${n.getFullYear()}`;
+  countUp($("#hBal"),bal);$("#hBal").classList.toggle("neg",bal<0);
+  $("#hLine").innerHTML=!t.i&&!t.o?"Zapíšte prvý príjem alebo výdavok tlačidlom <b class='lime'>+</b>"
+    :bal<0?`Výdavky prevyšujú príjmy o <b class="neg">${fmt(-bal)}</b>.`
+    :t.i?`Z príjmu ${fmt(t.i)} vám ostáva <b class="lime">${Math.round(bal/t.i*100)} %</b>.`:"Zatiaľ ste nezapísali príjem.";
+  setGlass(t.i,bal);
+  countUp($("#tIn"),t.i);countUp($("#tOut"),t.o);
+  const day=n.getDate();$("#tOutE").textContent=t.o?`≈ ${fmt(Math.round(t.o/day))} denne`:"tento mesiac";
+  const top=byCat("out",r)[0];
+  $("#tTop").textContent=top?catOf("out",top[0])[2]:"–";$("#tTopE").textContent=top?`${fmt(top[1])} · ${Math.round(top[1]/t.o*100)} % výdavkov`:"Ťuknite pre celý prehľad";
+  const rec=sorted().slice(0,5);$("#recent").innerHTML=rec.length?rec.map(txRow).join(""):`<div class="empty">Sem sa zapíšu vaše posledné príjmy a výdavky.</div>`;}
+
+/* ===== Prehľad ===== */
+let per="m",off=0,sel=null;
+$("#perSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;per=b.dataset.p;off=0;sel=null;[...$("#perSeg").children].forEach(x=>x.classList.toggle("on",x===b));drawSum();};
+$("#prev").onclick=()=>{off--;sel=null;drawSum();};$("#next").onclick=()=>{if(off<0){off++;sel=null;drawSum();}};
+(function swipe(){let sx=0,sy=0;const v=$("#v-sum");
+  v.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  v.addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){if(dx>0)$("#prev").click();else if(off<0)$("#next").click();}},{passive:true});})();
+function delta(cur,prev){if(!prev||!cur)return "";const d=(cur-prev)/prev*100;if(Math.abs(d)<1)return "ako minule";return `${d>0?"▲":"▼"} ${Math.abs(d).toFixed(0)} % vs. minule`;}
+
+/* --- Tok peňazí: animované prúdy z príjmov do kategórií --- */
+const FL={nodes:[],ribbons:[],parts:[],W:0,H:0,run:false,left:null};
+function buildFlow(r){
+  const t=totals(r),outs=byCat("out",r);
+  let items=outs.slice(0,6).map(([k,v])=>({k,v,label:catOf("out",k)[2],icon:catOf("out",k)[1]}));
+  const rest=outs.slice(6).reduce((s,a)=>s+a[1],0);if(rest>0)items.push({k:"_rest",v:rest,label:"Ostatné",icon:"box"});
+  const bal=t.i-t.o;if(bal>0)items.push({k:"_save",v:bal,label:"Zostáva",icon:"grow",save:true});
+  const total=Math.max(t.i,t.o);
+  return {items,total,inc:t.i,deficit:Math.max(0,t.o-t.i)};}
+function layoutFlow(){
+  const c=$("#flow"),rect=c.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  const r=range(per,off),F=buildFlow(r);FL.data=F;
+  const n=F.items.length,top=26,gap=8,minSlot=34,sc=F.total?230/F.total:0;
+  const hs=F.items.map(it=>Math.max(3,it.v*sc)),slots=hs.map(h=>Math.max(h,minSlot));
+  const H=n?Math.round(top+slots.reduce((s,a)=>s+a,0)+gap*(n-1)+8):200;c.style.height=H+"px";
+  FL.W=rect.width;FL.H=H;c.width=FL.W*dpr;c.height=H*dpr;c.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+  FL.nodes=[];FL.ribbons=[];FL.parts=[];if(!F.total||!n)return;
+  const lx=6,lw=14,rx=Math.round(FL.W*.50),rw=10,leftH=hs.reduce((s,a)=>s+a,0);
+  FL.left={x:lx,y:top+(H-top-8-leftH)/2,w:lw,h:leftH,inc:leftH*F.inc/F.total,def:leftH*F.deficit/F.total};
+  let ly=FL.left.y,ry=top;
+  F.items.forEach((it,i)=>{const h=hs[i],y=ry+(slots[i]-h)/2;const node={...it,x:rx,y,w:rw,h};FL.nodes.push(node);
+    FL.ribbons.push({node,y0:ly,y1:y,h});ly+=h;ry+=slots[i]+gap;});
+  const tot=F.items.reduce((s,a)=>s+a.v,0);
+  FL.ribbons.forEach(rb=>{const k=Math.max(4,Math.round(rb.node.v/tot*90));for(let i=0;i<k;i++)FL.parts.push({rb,t:Math.random(),o:Math.random(),s:.0025+Math.random()*.004,r:.8+Math.random()*1.6});});}
+function bez(p0,p1,p2,p3,t){const u=1-t;return u*u*u*p0+3*u*u*t*p1+3*u*t*t*p2+t*t*t*p3;}
+function drawFlow(){
+  const c=$("#flow"),x=c.getContext("2d"),{W,H}=FL;x.clearRect(0,0,W,H);
+  if(!FL.nodes.length){x.fillStyle="#B4BEF0";x.font="15px DM Sans, sans-serif";x.textAlign="center";x.fillText("Za toto obdobie zatiaľ nič.",W/2,H/2);return;}
+  const L=FL.left,x0=L.x+L.w,x3=FL.nodes[0].x,mx=(x0+x3)/2;
+  // ľavý uzol (príjmy / chýba)
+  x.fillStyle="#fff";x.fillRect(L.x,L.y,L.w,L.inc);if(L.def){x.fillStyle="#FF8F86";x.fillRect(L.x,L.y+L.inc,L.w,L.def);}
+  x.fillStyle="#B4BEF0";x.font="600 12px DM Sans, sans-serif";x.textAlign="left";x.fillText("PRÍJMY "+fmt(FL.data.inc),L.x,16);
+  // prúdy
+  for(const rb of FL.ribbons){const on=!sel||sel===rb.node.k,sv=rb.node.save;
+    x.beginPath();x.moveTo(x0,rb.y0);x.bezierCurveTo(mx,rb.y0,mx,rb.y1,x3,rb.y1);x.lineTo(x3,rb.y1+rb.h);x.bezierCurveTo(mx,rb.y1+rb.h,mx,rb.y0+rb.h,x0,rb.y0+rb.h);x.closePath();
+    x.fillStyle=sv?`rgba(197,240,74,${on?.30:.07})`:`rgba(180,190,240,${on?(sel?.32:.16):.05})`;x.fill();}
+  // častice
+  for(const p of FL.parts){const rb=p.rb,on=!sel||sel===rb.node.k;if(!RM)p.t+=p.s;if(p.t>1)p.t-=1;
+    const yo=rb.y0+rb.h*p.o,y1=rb.y1+rb.h*p.o,px=bez(x0,mx,mx,x3,p.t),py=bez(yo,yo,y1,y1,p.t);
+    x.globalAlpha=on?.95:.15;x.fillStyle=rb.node.save||(sel===rb.node.k)?"#C5F04A":"#fff";x.beginPath();x.arc(px,py,p.r,0,7);x.fill();}
+  x.globalAlpha=1;
+  // pravé uzly + popisy
+  for(const n of FL.nodes){const on=!sel||sel===n.k;x.globalAlpha=on?1:.35;
+    x.fillStyle=n.save||sel===n.k?"#C5F04A":"#fff";
+    if(n.save||sel===n.k){x.shadowColor="rgba(197,240,74,.8)";x.shadowBlur=14;}x.fillRect(n.x,n.y,n.w,n.h);x.shadowBlur=0;
+    const cy=n.y+n.h/2,tx=n.x+n.w+10;
+    x.textAlign="left";x.fillStyle=n.save?"#C5F04A":"#fff";x.font="700 14px DM Sans, sans-serif";x.fillText(n.label,tx,cy-1);
+    x.fillStyle=n.save?"#C5F04A":"#B4BEF0";x.font="500 12px DM Sans, sans-serif";
+    x.fillText(fmt(Math.round(n.v))+" · "+Math.round(n.v/FL.data.total*100)+" %",tx,cy+14);}
+  x.globalAlpha=1;}
+function loopFlow(){if(FL.run)return;FL.run=true;const f=()=>{if(!$("#v-sum").classList.contains("on")){FL.run=false;return;}drawFlow();if(RM){FL.run=false;return;}requestAnimationFrame(f);};f();}
+$("#flow").addEventListener("click",e=>{
+  const r=$("#flow").getBoundingClientRect(),y=e.clientY-r.top,x=e.clientX-r.left;
+  const hit=FL.nodes.find(n=>y>=n.y-8&&y<=n.y+n.h+8&&x>FL.W*.2);
+  sel=hit&&sel!==hit.k?hit.k:null;buzz();drawDetail();if(RM)drawFlow();});
+function drawDetail(){
+  const d=$("#detail");if(!sel){d.classList.remove("on");return;}
+  const n=FL.nodes.find(x=>x.k===sel);if(!n){d.classList.remove("on");return;}
+  const r=range(per,off),mon=Math.max(1,monthsElapsed(r));let rows=[];
+  if(n.save){rows=[["Z príjmov",Math.round(n.v/FL.data.inc*100)+" %"],["Mesačne v priemere",fmt(Math.round(n.v/mon))]];}
+  else{const list=S.tx.filter(x=>x.t==="out"&&inR(r,x)&&(n.k==="_rest"?!FL.nodes.some(m=>m.k===x.c):x.c===n.k)).sort((a,b)=>b.a-a.a);
+    rows.push(["Počet platieb",String(list.length)]);if(r.len>1)rows.push(["Mesačne v priemere",fmt(Math.round(n.v/mon))]);
+    if(S.limits[n.k]>0){const L=S.limits[n.k]*mon;rows.push(["Limit",`${fmt(n.v)} z ${fmt(L)}`]);}
+    list.slice(0,3).forEach(x=>rows.push([esc(x.n||catOf("out",x.c)[2])+" · "+(+x.d.slice(8))+". "+MS[+x.d.slice(5,7)-1],fmt(x.a)]));}
+  d.innerHTML=`<div class="hd"><div class="ic${n.save?" in":""}">${ico(n.icon)}</div><div><b>${n.label}</b><small>${Math.round(n.v/FL.data.total*100)} % z toku peňazí</small></div><div class="big num">${fmt(Math.round(n.v))}</div></div>
+    <ul>${rows.map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join("")}</ul>`;
+  d.classList.add("on");}
+
+/* --- Graf: priebeh mesiaca (ťahanie prstom) alebo mesiace obdobia --- */
+const SVGNS="http://www.w3.org/2000/svg";
+function drawChart(r){
+  const svg=$("#chart"),W=svg.getBoundingClientRect().width||340,H=190,pl=6,pr=6,pt=14,pb=24;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const gw=W-pl-pr,gh=H-pt-pb;let html="";
+  if(r.len===1){
+    $("#chartTitle").textContent="Priebeh mesiaca";$("#chartSub").textContent="Potiahnite prstom po grafe";
+    $("#chartLegend").innerHTML=`<span class="a">Minuté spolu</span><span class="b">Príjmy mesiaca</span>`;
+    const days=lastDay(r.sy,r.sm),cum=[],today=new Date(),isCur=r.sy===today.getFullYear()&&r.sm===today.getMonth();
+    const lastD=isCur?today.getDate():days;let s=0;
+    for(let d=1;d<=days;d++){const ds=`${r.sy}-${pad(r.sm+1)}-${pad(d)}`;s+=S.tx.filter(x=>x.t==="out"&&x.d===ds).reduce((a,x)=>a+x.a,0);cum.push(s);}
+    const inc=totals(r).i,mx=Math.max(1,inc,cum[days-1])*1.08;
+    const X=d=>pl+(d-1)/(days-1)*gw,Y=v=>pt+gh-v/mx*gh;
+    let pts=[];for(let d=1;d<=lastD;d++)pts.push(`${X(d).toFixed(1)},${Y(cum[d-1]).toFixed(1)}`);
+    if(inc)html+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(inc)}" y2="${Y(inc)}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 5"/><text x="${W-pr}" y="${Y(inc)-6}" fill="#B4BEF0" font-size="11" text-anchor="end">príjmy ${fmt(inc)}</text>`;
+    if(pts.length){html+=`<polygon points="${X(1)},${pt+gh} ${pts.join(" ")} ${X(lastD)},${pt+gh}" fill="rgba(197,240,74,.12)"/>
+      <polyline points="${pts.join(" ")}" fill="none" stroke="#C5F04A" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px rgba(197,240,74,.6))" class="ln"/>
+      <circle cx="${X(lastD)}" cy="${Y(cum[lastD-1])}" r="5" fill="#C5F04A"/>`;}
+    [1,10,20,days].forEach(d=>html+=`<text x="${X(d)}" y="${H-6}" fill="#7F8AC4" font-size="11" text-anchor="${d===1?"start":d===days?"end":"middle"}">${d}.</text>`);
+    html+=`<g id="scrub" style="display:none"><line id="sl" y1="${pt}" y2="${pt+gh}" stroke="#fff" stroke-opacity=".5"/><circle id="sc" r="6" fill="#C5F04A" stroke="#000F5C" stroke-width="2"/>
+      <rect id="sbg" rx="9" height="38" fill="#fff"/><text id="st1" font-size="11" fill="#001A9C"></text><text id="st2" font-size="13" font-weight="700" fill="#001A9C"></text></g>`;
+    svg.innerHTML=html;
+    const pl2=svg.querySelector(".ln");if(pl2&&!RM){const L=pl2.getTotalLength();pl2.style.strokeDasharray=L;pl2.style.strokeDashoffset=L;pl2.getBoundingClientRect();pl2.style.transition="stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1)";pl2.style.strokeDashoffset=0;}
+    const move=e=>{const b=svg.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-b.left;
+      let d=Math.round((cx-pl)/gw*(days-1))+1;d=Math.max(1,Math.min(lastD,d));const xx=X(d),yy=Y(cum[d-1]);
+      const g=svg.querySelector("#scrub");g.style.display="";svg.querySelector("#sl").setAttribute("x1",xx);svg.querySelector("#sl").setAttribute("x2",xx);
+      svg.querySelector("#sc").setAttribute("cx",xx);svg.querySelector("#sc").setAttribute("cy",yy);
+      const bw=128,bx=Math.max(2,Math.min(W-bw-2,xx-bw/2));const by=Math.max(0,Math.min(yy-50,pt+gh-40));
+      const bg=svg.querySelector("#sbg");bg.setAttribute("x",bx);bg.setAttribute("y",by);bg.setAttribute("width",bw);
+      const t1=svg.querySelector("#st1"),t2=svg.querySelector("#st2");t1.setAttribute("x",bx+10);t1.setAttribute("y",by+15);t2.setAttribute("x",bx+10);t2.setAttribute("y",by+31);
+      t1.textContent=`${d}. ${MS[r.sm]} · minuté spolu`;t2.textContent=fmt(cum[d-1]);};
+    svg.onpointermove=move;svg.onpointerdown=move;svg.ontouchmove=move;
+    svg.onpointerleave=()=>{const g=svg.querySelector("#scrub");if(g)g.style.display="none";};
+  }else{
+    $("#chartTitle").textContent="Vývoj po mesiacoch";$("#chartSub").textContent="Ťuknite na mesiac";
+    $("#chartLegend").innerHTML=`<span class="b">Príjmy</span><span class="a">Výdavky</span>`;
+    const cols=[];for(let k=0;k<r.len;k++){const idx=r.sy*12+r.sm+k,y=Math.floor(idx/12),m=idx%12;
+      cols.push({l:MS[m],y,m,...totals({from:`${y}-${pad(m+1)}-01`,to:`${y}-${pad(m+1)}-${pad(lastDay(y,m))}`})});}
+    const mx=Math.max(1,...cols.map(c=>Math.max(c.i,c.o)))*1.1,cw=gw/r.len,bw=Math.min(16,cw*.32);
+    cols.forEach((c,k)=>{const cx=pl+cw*k+cw/2,hi=c.i/mx*gh,ho=c.o/mx*gh;
+      html+=`<g class="col" data-k="${k}" style="cursor:pointer"><rect x="${pl+cw*k}" y="${pt}" width="${cw}" height="${gh}" fill="transparent"/>
+      <rect x="${cx-bw-1.5}" y="${pt+gh-hi}" width="${bw}" height="${Math.max(1,hi)}" rx="4" fill="rgba(255,255,255,.35)"/>
+      <rect x="${cx+1.5}" y="${pt+gh-ho}" width="${bw}" height="${Math.max(1,ho)}" rx="4" fill="#C5F04A" style="filter:drop-shadow(0 0 5px rgba(197,240,74,.5))"/>
+      <text x="${cx}" y="${H-6}" fill="#7F8AC4" font-size="11" text-anchor="middle">${c.l}</text></g>`;});
+    html+=`<g id="ctip" style="display:none"><rect id="cbg" rx="9" height="54" width="132" fill="#fff"/><text id="c1" font-size="11" fill="#001A9C"></text><text id="c2" font-size="12" font-weight="700" fill="#001A9C"></text><text id="c3" font-size="12" font-weight="700" fill="#001A9C"></text></g>`;
+    svg.innerHTML=html;svg.onpointermove=svg.onpointerdown=svg.ontouchmove=svg.onpointerleave=null;
+    svg.querySelectorAll(".col").forEach(g=>g.addEventListener("click",()=>{const k=+g.dataset.k,c=cols[k],cx=pl+cw*k+cw/2;
+      const tp=svg.querySelector("#ctip");tp.style.display="";const bx=Math.max(2,Math.min(W-134,cx-66));
+      svg.querySelector("#cbg").setAttribute("x",bx);svg.querySelector("#cbg").setAttribute("y",pt);
+      [["#c1",`${cap(MES[c.m])} ${c.y}`,15],["#c2",`Príjmy ${fmt(c.i)}`,32],["#c3",`Výdavky ${fmt(c.o)}`,48]].forEach(([id,t,dy])=>{const e=svg.querySelector(id);e.textContent=t;e.setAttribute("x",bx+10);e.setAttribute("y",pt+dy);});buzz();}));}
+}
+
+/* --- Limity ako krúžky --- */
+function drawRings(r){
+  const mon=Math.max(1,monthsElapsed(r)),keys=Object.keys(S.limits).filter(k=>S.limits[k]>0);
+  if(!keys.length){$("#limCard").style.display="none";return;}$("#limCard").style.display="";
+  const C=2*Math.PI*36;
+  $("#rings").innerHTML=keys.map(k=>{const v=S.tx.filter(x=>x.t==="out"&&x.c===k&&inR(r,x)).reduce((s,x)=>s+x.a,0),L=S.limits[k]*mon,p=v/L;
+    return `<div class="ring${p>1?" over":""}"><svg viewBox="0 0 86 86"><circle class="bgc" cx="43" cy="43" r="36"/><circle class="fg" cx="43" cy="43" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-Math.min(1,p))}"/><text x="43" y="49">${Math.round(p*100)}%</text></svg><b>${catOf("out",k)[2]}</b>${fmt(Math.round(v))} z ${fmt(L)}</div>`;}).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll("#rings .fg").forEach(c=>c.style.strokeDashoffset=c.dataset.off)));}
+
 function drawSum(){
   const r=range(per,off),p=range(per,off-1);$("#plabel").textContent=r.label;$("#next").disabled=off>=0;
-  const t=totals(r),pt=totals(p),bal=t.i-t.o;
+  const t=totals(r),pt=totals(p),bal=t.i-t.o,mon=monthsElapsed(r);
+  if($("#v-sum").classList.contains("on")){countUp($("#kBal"),bal);}else{$("#kBal").textContent=sfmt(bal);$("#kBal").dataset.v=bal;}
+  $("#kBal").classList.toggle("neg",bal<0);
   $("#kIn").textContent=fmt(t.i);$("#kOut").textContent=fmt(t.o);
-  $("#kInD").textContent=delta(t.i,pt.i,true);$("#kOutD").textContent=delta(t.o,pt.o,false);
-  $("#kBal").textContent=(bal<0?"−":"")+fmt(Math.abs(bal));$("#kBal").classList.toggle("neg",bal<0);
+  $("#kInD").textContent=delta(t.i,pt.i);$("#kOutD").textContent=delta(t.o,pt.o);
   $("#kRate").textContent=t.i?Math.round(bal/t.i*100)+" %":"–";
-  const mon=monthsElapsed(r);$("#kAvg").textContent=r.len>1&&mon>0?`výdavky ${fmt(t.o/mon)}/mes.`:"";
-  if(per==="m"){$("#trendCard").style.display="none";}else{$("#trendCard").style.display="";
-    const cols=[];for(let k=0;k<r.len;k++){const idx=r.sy*12+r.sm+k,y=Math.floor(idx/12),m=idx%12;
-      cols.push({l:MS[m],...totals({from:`${y}-${pad(m+1)}-01`,to:`${y}-${pad(m+1)}-${pad(lastDay(y,m))}`})});}
-    const mx=Math.max(1,...cols.map(c=>Math.max(c.i,c.o)));
-    $("#chart").innerHTML=cols.map(c=>`<div class="c"><div class="bars"><div class="bi" style="height:${c.i/mx*100}%" title="Príjmy ${fmt(c.i)}"></div><div class="bo" style="height:${c.o/mx*100}%" title="Výdavky ${fmt(c.o)}"></div></div><small>${c.l}</small></div>`).join("");}
-  const outs=bars($("#catBars"),"out",r,true);bars($("#inBars"),"in",r,false);
-  let tip="";
+  $("#kAvg").textContent=r.len>1&&mon>0?`výdavky ${fmt(Math.round(t.o/mon))}/mes.`:"";
+  let tip="";const outs=byCat("out",r);
   if(!t.i&&!t.o)tip="Zapisujte aj drobné výdavky. Práve tie sa na konci mesiaca sčítajú najviac.";
   else if(bal<0)tip=`<b>Pozor:</b> výdavky boli o ${fmt(-bal)} vyššie ako príjmy. Pozrite sa na najväčšiu kategóriu, tam je zvyčajne najviac priestoru.`;
   else{const rate=t.i?bal/t.i:0;
@@ -488,7 +734,9 @@ function drawSum(){
   const overs=Object.keys(S.limits).filter(k=>{const v=S.tx.filter(x=>x.t==="out"&&x.c===k&&inR(r,x)).reduce((s,x)=>s+x.a,0);return S.limits[k]>0&&v>S.limits[k]*Math.max(1,mon);});
   if(overs.length)tip+=` Prekročený limit: <b>${overs.map(k=>catOf("out",k)[2].toLowerCase()).join(", ")}</b>.`;
   $("#tip").innerHTML=tip;
+  if($("#v-sum").classList.contains("on")){layoutFlow();drawDetail();loopFlow();if(RM)drawFlow();drawChart(r);drawRings(r);}
 }
+addEventListener("resize",()=>{if($("#v-sum").classList.contains("on")){layoutFlow();drawChart(range(per,off));}});
 
 /* ===== História ===== */
 function drawHist(){
@@ -500,7 +748,7 @@ function drawHist(){
   const list=sorted().filter(x=>(!f||x.d.startsWith(f))&&(!q||(x.n||"").toLowerCase().includes(q)||catOf(x.t,x.c)[2].toLowerCase().includes(q)));
   if(!list.length){$("#hist").innerHTML=`<div class="empty">${S.tx.length?"Nič sa nenašlo.":"Zatiaľ žiadne záznamy."}</div>`;return;}
   const sums={};list.forEach(x=>{const k=x.d.slice(0,7);sums[k]=(sums[k]||0)+(x.t==="in"?x.a:-x.a);});
-  let h="",last="";list.forEach(x=>{const ml=x.d.slice(0,7);if(ml!==last){last=ml;h+=`<div class="dayh"><span>${MES[+ml.slice(5)-1]} ${ml.slice(0,4)}</span><span class="num">${sums[ml]<0?"−":"+"}${fmt(Math.abs(sums[ml]))}</span></div>`;}h+=txRow(x);});
+  let h="",last="";list.forEach(x=>{const ml=x.d.slice(0,7);if(ml!==last){last=ml;h+=`<div class="dayh"><span>${MES[+ml.slice(5)-1]} ${ml.slice(0,4)}</span><span class="num ${sums[ml]<0?"neg":"lime"}">${sums[ml]<0?"−":"+"}${fmt(Math.abs(sums[ml]))}</span></div>`;}h+=txRow(x);});
   $("#hist").innerHTML=h;}
 $("#histMonth").onchange=drawHist;$("#q").oninput=drawHist;
 
@@ -509,13 +757,13 @@ function drawLimits(){
   $("#limits").innerHTML=CATS.out.filter(c=>!["sporenie","ine"].includes(c[0])).map(c=>`<div class="limrow"><div class="ic">${ico(c[1])}</div><div class="mid">${c[2]}</div>
   <input class="t num" inputmode="decimal" placeholder="bez limitu" data-l="${c[0]}" value="${S.limits[c[0]]?String(S.limits[c[0]]).replace(".",","):""}"></div>`).join("");}
 $("#limits").addEventListener("change",e=>{const i=e.target.closest("[data-l]");if(!i)return;
-  const v=parseAmt(i.value);if(v>0)S.limits[i.dataset.l]=v;else{delete S.limits[i.dataset.l];i.value="";}persist();toast("Limit uložený");drawSum();});
+  const v=parseAmt(i.value);if(v>0)S.limits[i.dataset.l]=v;else{delete S.limits[i.dataset.l];i.value="";}persist();toast("Limit uložený");});
 async function giveFile(name,data,mime){
   const blob=new Blob([data],{type:mime});
   try{const file=new File([blob],name,{type:mime});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true;}}catch(e){if(e&&e.name==="AbortError")return false;}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);return true;}
-$("#exp").onclick=async()=>{const ok=await giveFile(`rozpocet-zaloha-${iso(new Date())}.json`,JSON.stringify({...S,app:"moj-rozpocet",ver:2}),"application/json");
+$("#exp").onclick=async()=>{const ok=await giveFile(`rozpocet-zaloha-${iso(new Date())}.json`,JSON.stringify({...S,app:"moj-rozpocet",ver:3}),"application/json");
   if(ok){S.lastBackup=Date.now();persist();render();toast("Záloha pripravená – uložte si ju do Súborov alebo na Disk");}};
 $("#csv").onclick=()=>{const rows=[["Dátum","Typ","Kategória","Suma","Poznámka"]].concat(sorted().map(x=>[x.d,x.t==="in"?"Príjem":"Výdavok",catOf(x.t,x.c)[2],String(x.a).replace(".",","),x.n||""]));
   giveFile(`rozpocet-${iso(new Date())}.csv`,"﻿"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n"),"text/csv");};
@@ -523,7 +771,7 @@ $("#impBtn").onclick=()=>$("#imp").click();
 $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);
   if(!Array.isArray(d.tx))throw 0;if(!confirm(`Obnoviť ${d.tx.length} záznamov zo zálohy? Súčasné údaje v appke sa nahradia.`))return;
   localStorage.setItem(KEY,JSON.stringify(d));S=load();S.lastBackup=Date.now();persist();render();toast("Záloha obnovená");}catch(err){toast("Tento súbor nie je platná záloha");}};rd.readAsText(f);e.target.value="";};
-$("#wipe").onclick=()=>{if(confirm("Naozaj vymazať všetky údaje? Toto sa nedá vrátiť. Ak nemáte zálohu, najprv si ju uložte.")){S={tx:[],limits:{},rec:[]};persist();resetForm();render();toast("Údaje vymazané");}};
+$("#wipe").onclick=()=>{if(confirm("Naozaj vymazať všetky údaje? Toto sa nedá vrátiť. Ak nemáte zálohu, najprv si ju uložte.")){S={tx:[],limits:{},rec:[]};persist();render();toast("Údaje vymazané");}};
 function drawBackup(){
   const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
   $("#lastBk").innerHTML=S.lastBackup?`Posledná záloha: <b>${new Date(S.lastBackup).toLocaleDateString("sk-SK")}</b>`:"Zálohu ste si zatiaľ nespravili.";
@@ -532,19 +780,14 @@ function drawBackup(){
   if(need)$("#bkText").textContent=days===null?"Máte už viac záznamov. Uložte si zálohu, aby ste o ne neprišli.":`Posledná záloha je stará ${days} dní. Je čas na novú.`;}
 
 /* ===== Navigácia ===== */
-function go(v){document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
-  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));window.scrollTo(0,0);}
-document.querySelector("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.v);};
+function go(v){document.querySelectorAll("nav button[data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));window.scrollTo(0,0);
+  if(v==="sum")drawSum();if(v==="home")drawHome();}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b){buzz();go(b.dataset.v);}});
 
-function render(){
-  const n=new Date(),r=range("m",0),t=totals(r),bal=t.i-t.o;
-  $("#hMonth").textContent=`${MES[n.getMonth()]} ${n.getFullYear()}`;
-  $("#hIn").textContent=fmt(t.i);$("#hOut").textContent=fmt(t.o);$("#hBal").textContent=(bal<0?"−":"")+fmt(Math.abs(bal));$("#hBal").classList.toggle("neg",bal<0);
-  const rec=sorted().slice(0,5);$("#recent").innerHTML=rec.length?rec.map(txRow).join(""):`<div class="empty">Sem sa zapíšu vaše posledné príjmy a výdavky.</div>`;
-  drawRec();drawSum();drawHist();drawLimits();drawBackup();}
-resetForm();drawCats();render();
-// po polnoci / návrate do appky obnoviť dnešný dátum a prehľad
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(!editId&&!$("#amt").value)$("#date").value=iso(new Date());render();}});
+function render(){drawHome();drawRec();drawSum();drawHist();drawLimits();drawBackup();}
+drawCats();render();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render();});
 if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
 </body>
