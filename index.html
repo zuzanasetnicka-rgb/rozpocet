@@ -203,6 +203,20 @@ textarea.t{width:100%;min-height:230px;border:1.5px solid var(--line);border-rad
 .mrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
 .mrow:last-child{border-bottom:0}.mrow span{flex:1;font-size:15px}
 .mrow .btn{margin:0;width:auto;padding:9px 16px;font-size:14px;box-shadow:none}
+.tg{font-size:12px;font-weight:700;border-radius:999px;padding:7px 12px;white-space:nowrap;text-decoration:none}
+.tg.ok{background:var(--lime-a);color:var(--lime)}
+.tg.warn{border:1.5px solid rgba(255,143,134,.55);color:var(--neg)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:rgba(255,255,255,.03);border-radius:16px;padding:13px 14px;font-size:15px;color:#fff;cursor:pointer}
+.opt i{width:20px;height:20px;border-radius:50%;border:2px solid var(--mut);flex:none}
+.opt.on{border-color:var(--lime);background:var(--lime-a)}.opt.on i{border:6px solid var(--lime)}
+.auditbox{display:none;margin-top:12px;background:var(--lime-a);border:1px solid rgba(197,240,74,.4);border-radius:18px;padding:14px;font-size:14px;line-height:1.5}
+.auditbox.on{display:block}.auditbox b{color:var(--lime)}
+.auditbox .btn{margin-top:10px;padding:11px 16px;font-size:14px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--mut)}
+.chk input{width:20px;height:20px;accent-color:#C5F04A}
+.cathint{display:none;margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;color:var(--mut);line-height:1.45}
+.cathint.on{display:block}.cathint button{border:0;background:none;color:var(--lime);font-weight:700;padding:4px 0 0;cursor:pointer;font-size:14px}
 .foot{text-align:center;font-size:12px;color:var(--dim);margin:22px 0 8px;line-height:1.6}
 .foot a{color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#fff;color:#001A9C;padding:12px 16px;border-radius:16px;font-size:14px;font-weight:500;opacity:0;transition:.25s;pointer-events:none;z-index:40;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
@@ -246,6 +260,11 @@ textarea.t{width:100%;min-height:230px;border:1.5px solid var(--line);border-rad
       <h2>Pravidelné platby</h2><p class="sub" id="recSub"></p>
       <div id="recList"></div>
       <button class="btn ghost" id="recAll">Zapísať všetky naraz</button>
+    </div>
+    <div class="card" id="prodCard">
+      <h2>Moje zmluvy</h2><p class="sub">Poistky, úvery, hypotéka, investície, dôchodkové sporenie… Všetko na jednom mieste.</p>
+      <div id="prodList"></div>
+      <button class="btn ghost" id="prodAdd"><svg class="i"><use href="#i-plus"/></svg>Pridať zmluvu</button>
     </div>
     <div class="card"><h2>Posledné záznamy</h2><p class="sub">Ťuknutím záznam upravíte</p><div id="recent"></div></div>
   </section>
@@ -338,6 +357,7 @@ textarea.t{width:100%;min-height:230px;border:1.5px solid var(--line);border-rad
   <div class="seg" id="typeSeg"><button data-t="out" class="on">Výdavok</button><button data-t="in">Príjem</button></div>
   <div class="amount out" id="amtWrap"><input id="amt" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done" aria-label="Suma"><span>€</span></div>
   <div class="cats" id="cats"></div>
+  <div class="cathint" id="catHint">Platíte to na základe zmluvy? Pridajte si ju do Mojich zmlúv a ja vám pomôžem skontrolovať, či je nastavená na mieru pre vás.<br><button id="catHintBtn">Pridať zmluvu →</button></div>
   <div class="grid2">
     <div><label class="f" for="date">Dátum</label><input type="date" class="t" id="date"></div>
     <div><label class="f" for="note">Poznámka</label><input class="t" id="note" placeholder="nepovinné" maxlength="80"></div>
@@ -373,6 +393,28 @@ textarea.t{width:100%;min-height:230px;border:1.5px solid var(--line);border-rad
   <a class="btn" id="sumWa" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Poslať na WhatsApp</a>
   <button class="btn ghost" id="sumShare">Zdieľať inak (e-mail, SMS…)</button>
   <button class="btn ghost" id="sumCopy">Kopírovať text</button>
+</div></div>
+
+<!-- ZMLUVA -->
+<div class="sheet" id="prodSheet"><div class="scrim" data-close></div><div class="in">
+  <div class="grab"></div>
+  <h2 id="prodTitle">Nová zmluva</h2>
+  <label class="f" for="pType">Typ produktu</label><select class="t" id="pType"></select>
+  <label class="f" for="pInst">Banka, poisťovňa alebo spoločnosť</label><input class="t" id="pInst" placeholder="napr. NN, Allianz, VÚB, Amundi" maxlength="50">
+  <div class="grid2">
+    <div><label class="f" for="pPay">Mesačná platba (€)</label><input class="t" id="pPay" inputmode="decimal" placeholder="nepovinné"></div>
+    <div><label class="f" for="pDay">Deň platby</label><input class="t" id="pDay" inputmode="numeric" placeholder="1–31"></div>
+  </div>
+  <label class="f">Kto vám túto zmluvu spravuje?</label>
+  <div class="opts" id="pVia">
+    <button class="opt" data-via="zs"><i></i>Zuzana Setnická</button>
+    <button class="opt" data-via="3p"><i></i>Niekto iný (banka, iný poradca, priamo inštitúcia)</button>
+    <button class="opt" data-via="nv"><i></i>Neviem</button>
+  </div>
+  <div class="auditbox" id="pAudit"><b>Odporúčam audit zmluvy.</b> Skontrolujem, či je produkt nastavený na mieru pre vás: či kryje to podstatné, nie je zbytočne drahý a zodpovedá vašim cieľom. Audit je nezáväzný.<a class="btn" id="pAuditBtn" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Požiadať o audit</a></div>
+  <label class="chk" id="pRecWrap"><input type="checkbox" id="pRec" checked>Zapisovať platbu každý mesiac medzi pravidelné platby</label>
+  <button class="btn" id="pSave">Uložiť zmluvu</button>
+  <button class="btn danger" id="pDel" style="margin-top:10px">Odstrániť zmluvu</button>
 </div></div>
 
 <!-- ODPORÚČANIA / MESAČNÁ PRIPOMIENKA -->
@@ -462,7 +504,7 @@ let S=load();
 function load(){
   let d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
   if(!d||!Array.isArray(d.tx))d={tx:[]};
-  d.limits=d.limits||{};d.rec=Array.isArray(d.rec)?d.rec:[];d.meta=d.meta&&typeof d.meta==="object"?d.meta:{};
+  d.limits=d.limits||{};d.rec=Array.isArray(d.rec)?d.rec:[];d.meta=d.meta&&typeof d.meta==="object"?d.meta:{};d.prod=Array.isArray(d.prod)?d.prod:[];
   d.tx=d.tx.filter(x=>x&&x.d&&x.a>0&&(x.t==="in"||x.t==="out"));
   return d;}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast("Nepodarilo sa uložiť – skontrolujte nastavenia prehliadača");return false;}}
@@ -499,7 +541,7 @@ function monthsElapsed(r){const n=new Date();let start=r.sy*12+r.sm,end=Math.min
 
 /* ===== Pridať / upraviť (spodný panel) ===== */
 let type="out",cat="jedlo",editId=null;
-function drawCats(){$("#cats").innerHTML=CATS[type].map(c=>`<button class="cat${c[0]===cat?" on":""}" data-c="${c[0]}">${ico(c[1])}${c[2]}</button>`).join("");}
+function drawCats(){const h=$("#catHint");if(h)h.classList.toggle("on",type==="out"&&["poist","uver","sporenie"].includes(cat));$("#cats").innerHTML=CATS[type].map(c=>`<button class="cat${c[0]===cat?" on":""}" data-c="${c[0]}">${ico(c[1])}${c[2]}</button>`).join("");}
 $("#cats").onclick=e=>{const b=e.target.closest(".cat");if(!b)return;cat=b.dataset.c;drawCats();buzz();};
 function setType(t,keep){type=t;if(!keep)cat=t==="out"?"jedlo":"mzda";[...$("#typeSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.t===t));$("#amtWrap").classList.toggle("out",t==="out");drawCats();}
 $("#typeSeg").onclick=e=>{const b=e.target.closest("button");if(b)setType(b.dataset.t);};
@@ -814,7 +856,7 @@ $("#impBtn").onclick=()=>$("#imp").click();
 $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);
   if(!Array.isArray(d.tx))throw 0;if(!confirm(`Obnoviť ${d.tx.length} záznamov zo zálohy? Súčasné údaje v appke sa nahradia.`))return;
   localStorage.setItem(KEY,JSON.stringify(d));S=load();S.lastBackup=Date.now();persist();render();toast("Záloha obnovená");}catch(err){toast("Tento súbor nie je platná záloha");}};rd.readAsText(f);e.target.value="";};
-$("#wipe").onclick=()=>{if(confirm("Naozaj vymazať všetky údaje? Toto sa nedá vrátiť. Ak nemáte zálohu, najprv si ju uložte.")){S={tx:[],limits:{},rec:[],meta:{}};persist();render();toast("Údaje vymazané");}};
+$("#wipe").onclick=()=>{if(confirm("Naozaj vymazať všetky údaje? Toto sa nedá vrátiť. Ak nemáte zálohu, najprv si ju uložte.")){S={tx:[],limits:{},rec:[],meta:{},prod:[]};persist();render();toast("Údaje vymazané");}};
 function drawBackup(){
   const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
   $("#lastBk").innerHTML=S.lastBackup?`Posledná záloha: <b>${new Date(S.lastBackup).toLocaleDateString("sk-SK")}</b>`:"Zálohu ste si zatiaľ nespravili.";
@@ -852,6 +894,7 @@ function summaryText(r){
   if(S.rec.length){L.push("","Pravidelné platby:");S.rec.forEach(x=>L.push(`• ${x.name}: ${x.t==="in"?"+":"−"}${fmt(x.a)} mesačne`));}
   const over=Object.keys(S.limits).filter(k=>S.limits[k]>0).map(k=>{const v=S.tx.filter(x=>x.t==="out"&&x.c===k&&inR(r,x)).reduce((a,x)=>a+x.a,0);return [k,v,S.limits[k]*mon];}).filter(x=>x[1]>x[2]);
   if(over.length){L.push("","Prekročené limity:");over.forEach(([k,v,l])=>L.push(`• ${catOf("out",k)[2]}: ${fmt(Math.round(v))} z ${fmt(l)}`));}
+  if(S.prod.length){L.push("","Moje zmluvy:");S.prod.forEach(p=>L.push(`• ${p.type.split(" (")[0]}${p.inst?" – "+p.inst:""}${p.pay?", "+fmt(p.pay)+"/mes.":""}, spravuje: ${p.via==="zs"?"Zuzana":p.via==="3p"?"niekto iný":"neviem"}`));}
   const nd=nudges();if(nd.length){L.push("","Témy na prebratie:");nd.forEach(u=>L.push("• "+u.t));}
   if(msg)L.push("","Chcem prebrať: "+msg);
   return L.join("\n");}
@@ -874,6 +917,48 @@ $("#sumCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#sumT
 if(!navigator.share)$("#sumShare").style.display="none";
 $("#sumShare").onclick=async()=>{try{await navigator.share({title:"Súhrn z appky Môj rozpočet",text:$("#sumTxt").value});S.meta.lastSummary=Date.now();persist();}catch(e){}};
 
+
+/* ===== Moje zmluvy ===== */
+const PTYPES=[["II. pilier (dôchodkové sporenie)","sporenie"],["III. pilier (doplnkové dôchodkové sporenie)","sporenie"],["Investovanie / podielové fondy","sporenie"],["Sporenie / stavebné sporenie","sporenie"],
+  ["Hypotéka","uver"],["Spotrebný úver / leasing","uver"],["Kreditná karta / kontokorent","uver"],
+  ["Životné / rizikové poistenie","poist"],["Úrazové poistenie","poist"],["PZP (povinné zmluvné poistenie)","poist"],["Havarijné poistenie","poist"],["Poistenie nehnuteľnosti / domácnosti","poist"],
+  ["Nehnuteľnosť (byt, dom, pozemok)","ine"],["Iný finančný produkt","ine"]];
+const pGrp=p=>(PTYPES.find(t=>t[0]===p.type)||["","ine"])[1];
+const pIcon=p=>({sporenie:"grow",uver:"bank",poist:"shield"})[pGrp(p)]||"box";
+const auditMsg=list=>"Dobrý deň, Zuzana, mám záujem o audit zmluvy: "+list.map(p=>p.type+(p.inst?" ("+p.inst+")":"")).join(", ")+".";
+const zml=n=>n===1?"zmluvu":n<5?"zmluvy":"zmlúv";
+$("#pType").innerHTML=PTYPES.map(t=>`<option>${t[0]}</option>`).join("");
+let pEdit=null,pVia=null;
+function setVia(v){pVia=v;[...$("#pVia").children].forEach(b=>b.classList.toggle("on",b.dataset.via===v));
+  const show=v&&v!=="zs";$("#pAudit").classList.toggle("on",!!show);
+  if(show)$("#pAuditBtn").href=waLink(auditMsg([{type:$("#pType").value,inst:$("#pInst").value.trim()}]));}
+$("#pVia").onclick=e=>{const b=e.target.closest("[data-via]");if(b){setVia(b.dataset.via);buzz();}};
+$("#pType").onchange=$("#pInst").oninput=()=>setVia(pVia);
+function openProd(id,grp){pEdit=id;const p=S.prod.find(x=>x.id===id);
+  $("#prodTitle").textContent=p?"Upraviť zmluvu":"Nová zmluva";
+  $("#pType").value=p?p.type:(PTYPES.find(t=>t[1]===grp)||PTYPES[0])[0];
+  $("#pInst").value=p?p.inst||"":"";$("#pPay").value=p&&p.pay?String(p.pay).replace(".",","):"";$("#pDay").value=p&&p.day?p.day:"";
+  $("#pRecWrap").style.display=p?"none":"";$("#pRec").checked=true;$("#pDel").style.display=p?"":"none";
+  setVia(p?p.via:null);openSheet("#prodSheet");}
+$("#prodAdd").onclick=()=>openProd(null);
+$("#catHintBtn").onclick=()=>{closeSheet("#addSheet");openProd(null,cat);};
+$("#prodList").addEventListener("click",e=>{if(e.target.closest("a"))return;const r=e.target.closest("[data-pedit]");if(r)openProd(r.dataset.pedit);});
+$("#pSave").onclick=()=>{
+  if(!pVia){toast("Vyberte, kto vám zmluvu spravuje");return;}
+  const pay=parseAmt($("#pPay").value),day=parseInt($("#pDay").value,10);
+  const o={type:$("#pType").value,inst:$("#pInst").value.trim(),pay:pay>0?pay:0,day:day>=1&&day<=31?day:0,via:pVia};
+  if(pEdit)Object.assign(S.prod.find(x=>x.id===pEdit),o);
+  else{const id=uid();S.prod.push({id,...o});
+    if(o.pay&&$("#pRec").checked){const c=pGrp(o)==="ine"?"ine":pGrp(o);S.rec.push({id:uid(),t:"out",c,a:o.pay,day:o.day||1,name:o.type.split(" (")[0]+(o.inst?" – "+o.inst:"")});}}
+  persist();closeSheet("#prodSheet");render();
+  toast(pVia==="zs"?"Zmluva uložená":"Zmluva uložená – audit nájdete pri zmluve");};
+$("#pDel").onclick=()=>{const i=S.prod.findIndex(x=>x.id===pEdit);if(i<0)return;const [rm]=S.prod.splice(i,1);persist();closeSheet("#prodSheet");render();
+  toast("Zmluva odstránená","Vrátiť",()=>{S.prod.splice(i,0,rm);persist();render();});};
+function drawProd(){
+  $("#prodList").innerHTML=S.prod.length?S.prod.map(p=>`<div class="rec" data-pedit="${p.id}" style="cursor:pointer"><div class="ic">${ico(pIcon(p))}</div><div class="mid"><b>${esc(p.type.split(" (")[0])}</b><small>${esc(p.inst||"bez inštitúcie")}${p.pay?" · "+fmt(p.pay)+"/mes.":""}</small></div>
+    ${p.via==="zs"?`<span class="tg ok">Spravuje Zuzana</span>`:`<a class="tg warn" href="${waLink(auditMsg([p]))}" target="_blank" rel="noopener">Audit zmluvy →</a>`}</div>`).join("")
+    :`<div class="empty">Zatiaľ žiadne zmluvy. Pridajte si poistky, úvery či investície, nech máte všetko pokope.</div>`;}
+
 /* ===== Odporúčania (rovnaké pravidlá ako v Moje financie) ===== */
 const todayS=()=>iso(new Date());
 function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return iso(d);}
@@ -882,10 +967,12 @@ function lastMonths(n){const out=[];for(let k=1;k<=n;k++){const a=monthAgg(k);if
 function nudges(){
   const out=[],L=lastMonths(3),n=L.length,inc=n?L.reduce((s,a)=>s+a.i,0)/n:0,sur=n?L.reduce((s,a)=>s+a.i-a.o,0)/n:0;
   const cum=S.tx.reduce((s,x)=>s+(x.t==="in"?x.a:-x.a),0),avgCat=k=>n?L.reduce((s,a)=>s+(a.c[k]||0),0)/n:0;
+  const np=S.prod.filter(p=>p.via!=="zs");
+  if(np.length)out.push({id:"audit:"+np.map(p=>p.id).sort().join(","),t:np.length===1?"Máte zmluvu, ktorú nespravuje Zuzana":`Máte ${np.length} ${zml(np.length)}, ktoré nespravuje Zuzana`,x:"Odporúčam audit: skontrolujem, či sú vaše produkty nastavené na mieru pre vás, či kryjú to podstatné, nie sú zbytočne drahé a zodpovedajú vašim cieľom.",w:auditMsg(np)});
   if(cum>6000)out.push({id:"cum6k",t:`Od začiatku zapisovania vám zostalo ${fmt(Math.round(cum))}`,x:"Ak tieto peniaze ležia na bežnom alebo sporiacom účte, postupne strácajú hodnotu pre infláciu. Poďme sa spolu pozrieť, koľko si nechať ako rezervu a ako môže zvyšok pracovať efektívnejšie.",w:"Dobrý deň, Zuzana, podľa appky Môj rozpočet mi zostáva viac ako 6 000 € a chcel(a) by som sa poradiť, ako s peniazmi pracovať efektívnejšie."});
   if(n>=2&&inc>0&&sur>=200)out.push({id:"surplus",t:`Každý mesiac vám v priemere zostáva ${fmt(Math.round(sur))}`,x:"To je ideálny čas nastaviť, aby tieto peniaze pre vás pracovali, a nie len ležali na účte.",w:"Dobrý deň, Zuzana, každý mesiac mi zostávajú peniaze. Rád/rada by som sa poradil(a), ako ich využiť efektívnejšie."});
   if(n>=2&&inc>0&&avgCat("sporenie")/inc<.1)out.push({id:"save10",t:"Pre seba odkladáte menej ako 10 % príjmu",x:`Na sporenie vám mesačne ide ${Math.round(avgCat("sporenie")/inc*100)} % príjmu. Poďme nájsť cestu, ako odkladať viac bez veľkých obmedzení.`,w:"Dobrý deň, Zuzana, chcel(a) by som začať viac odkladať pre seba."});
-  if(n>=2&&inc>0&&!avgCat("poist"))out.push({id:"noIns",t:"V záznamoch nevidím žiadne poistenie",x:"Ak by ste pre chorobu či úraz dlhšie nemohli pracovať, výdavky bežia ďalej. Krytie rizík stojí zvyčajne 1–5 % príjmu.",w:"Dobrý deň, Zuzana, chcel(a) by som si prebrať poistenie príjmu."});
+  if(n>=2&&inc>0&&!avgCat("poist")&&!S.prod.some(p=>pGrp(p)==="poist"))out.push({id:"noIns",t:"V záznamoch nevidím žiadne poistenie",x:"Ak by ste pre chorobu či úraz dlhšie nemohli pracovať, výdavky bežia ďalej. Krytie rizík stojí zvyčajne 1–5 % príjmu.",w:"Dobrý deň, Zuzana, chcel(a) by som si prebrať poistenie príjmu."});
   if(n>=2&&L.filter(a=>a.i-a.o<0).length>=2)out.push({id:"neg",t:"Posledné mesiace míňate viac, ako zarábate",x:"Pomôže spolu prejsť rozpočet a úvery. Často sa nájdu stovky eur mesačne bez toho, aby ste sa výrazne obmedzili.",w:"Dobrý deň, Zuzana, posledné mesiace mi nevychádza rozpočet, rád/rada by som sa poradil(a)."});
   if(n>=2&&inc>0&&avgCat("uver")/inc>=.3)out.push({id:"debt30",t:`Splátky úverov tvoria ${Math.round(avgCat("uver")/inc*100)} % príjmu`,x:"Pri takom podiele sa oplatí pozrieť na konsolidáciu alebo lepší úrok. Vie to uvoľniť peniaze každý mesiac.",w:"Dobrý deň, Zuzana, splátky úverov mi berú veľkú časť príjmu, chcel(a) by som zvážiť konsolidáciu."});
   return out;}
@@ -926,7 +1013,7 @@ function go(v){document.querySelectorAll("nav button[data-v]").forEach(x=>x.clas
   if(v==="sum")drawSum();if(v==="home")drawHome();}
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b){buzz();go(b.dataset.v);}});
 
-function render(){drawHome();drawRec();drawSum();drawHist();drawLimits();drawBackup();renderNudges();}
+function render(){drawHome();drawRec();drawProd();drawSum();drawHist();drawLimits();drawBackup();renderNudges();}
 drawCats();render();
 if(!S.tx.some(x=>x.d<curYM()+"-01")&&!S.meta.lastMonthly){S.meta.lastMonthly=curYM();persist();}
 setTimeout(()=>{if(monthlyDue())monthlyCheck();else startupNudge();},900);
