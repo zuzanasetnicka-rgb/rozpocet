@@ -92,6 +92,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke
 /* BUTTONS & FORMS */
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;padding:16px;font-weight:700;font-size:17px;cursor:pointer;margin-top:16px;background:var(--lime);color:#001A9C;box-shadow:0 0 30px rgba(197,240,74,.25)}
 .btn:active{transform:scale(.98)}
+a.btn{text-decoration:none}
 .btn.ghost{background:transparent;color:#fff;border:1.5px solid var(--line);box-shadow:none;font-size:15px;padding:13px;margin-top:10px}
 .btn.danger{background:transparent;color:var(--neg);border:1.5px solid rgba(255,143,134,.35);box-shadow:none;font-size:15px;padding:13px}
 .btn.sm{width:auto;margin:0;padding:9px 16px;font-size:14px;box-shadow:none}
@@ -188,6 +189,20 @@ nav .fab svg.i{width:28px;height:28px;stroke-width:2.6}
 .contact h2{font-size:24px;margin-bottom:6px}
 .contact p{font-size:14px;line-height:1.5;margin:0}
 .contact .btn{background:#001A9C;color:#fff;box-shadow:none;text-decoration:none}
+.contact .btn.out2{background:transparent;color:#001A9C;border:2px solid #001A9C;margin-top:10px}
+.sumbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;padding:14px;border-radius:999px;border:1.5px solid rgba(197,240,74,.5);background:transparent;color:var(--lime);font-weight:700;font-size:15px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.chip.on{background:var(--lime);border-color:var(--lime);color:#001A9C}
+textarea.t{width:100%;min-height:230px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.04);color:#fff;font:14px/1.5 var(--body);outline:0;resize:vertical}
+.nud{background:var(--card2);border:1px solid rgba(197,240,74,.35);border-radius:20px;padding:14px;margin-top:10px}
+.nud b{display:block;font-size:16px;margin-bottom:4px}
+.nud p{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
+.nud .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nud .acts .btn{margin:0;width:auto;padding:10px 16px;font-size:14px}
+.mrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}.mrow span{flex:1;font-size:15px}
+.mrow .btn{margin:0;width:auto;padding:9px 16px;font-size:14px;box-shadow:none}
 .foot{text-align:center;font-size:12px;color:var(--dim);margin:22px 0 8px;line-height:1.6}
 .foot a{color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#fff;color:#001A9C;padding:12px 16px;border-radius:16px;font-size:14px;font-weight:500;opacity:0;transition:.25s;pointer-events:none;z-index:40;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
@@ -200,7 +215,7 @@ nav .fab svg.i{width:28px;height:28px;stroke-width:2.6}
 <body>
 <div class="glow"></div>
 <div class="app">
-  <div class="top"><span>Gramotné Slovensko</span><b id="hMonth"></b></div>
+  <div class="top"><span>Môj rozpočet</span><b id="hMonth"></b></div>
 
   <!-- DOMOV -->
   <section class="view on" id="v-home">
@@ -226,6 +241,7 @@ nav .fab svg.i{width:28px;height:28px;stroke-width:2.6}
       <div class="tile tap" id="tRec" data-go="set"><small><svg class="i"><use href="#i-repeat"/></svg>Pravidelné platby</small><b id="tRecV">–</b><div class="minibar"><i id="tRecBar" style="width:0"></i></div></div>
       <div class="tile accent tap" data-go="sum"><small><svg class="i"><use href="#i-chart"/></svg>Najviac idú na</small><b id="tTop">–</b><em id="tTopE">Ťuknite pre celý prehľad</em></div>
     </div>
+    <div id="nudgePanel"></div>
     <div class="card" id="recCard" style="display:none">
       <h2>Pravidelné platby</h2><p class="sub" id="recSub"></p>
       <div id="recList"></div>
@@ -255,6 +271,7 @@ nav .fab svg.i{width:28px;height:28px;stroke-width:2.6}
       <div class="detail" id="detail"></div>
     </div>
     <div class="tip" id="tip"></div>
+    <button class="sumbtn" data-summary><svg class="i"><use href="#i-send"/></svg>Poslať súhrn tohto obdobia Zuzane</button>
     <div class="card"><h2 id="chartTitle">Priebeh mesiaca</h2><p class="sub" id="chartSub">Potiahnite prstom po grafe</p>
       <svg id="chart"></svg>
       <div class="legend" id="chartLegend"></div></div>
@@ -285,7 +302,7 @@ nav .fab svg.i{width:28px;height:28px;stroke-width:2.6}
     </div>
     <div class="card">
       <h2>Záloha údajov</h2>
-      <p class="note">Údaje sú uložené <b>iba v tomto telefóne</b>. Nikto iný ich nevidí, ani váš poradca. Zálohu si spravte raz za mesiac, aby ste o ne neprišli pri výmene telefónu.</p>
+      <p class="note">Údaje sú uložené <b>iba v tomto telefóne</b>. Nikto iný ich nevidí, ani Zuzana. Súhrn odíde, len ak ho sami pošlete. Zálohu si spravte raz za mesiac, aby ste o ne neprišli pri výmene telefónu.</p>
       <p class="note" id="lastBk"></p>
       <button class="btn" id="exp"><svg class="i"><use href="#i-save"/></svg>Uložiť zálohu</button>
       <button class="btn ghost" id="csv">Export do Excelu (CSV)</button>
@@ -298,11 +315,12 @@ nav .fab svg.i{width:28px;height:28px;stroke-width:2.6}
     </div>
     <div class="contact">
       <h2>Chcete z rozpočtu viac?</h2>
-      <p>Keď viete, kam vám tečú peniaze, je čas nechať ich pracovať. Rada vám poradím.</p>
-      <a class="btn" href="https://calendly.com/zuzana-setnicka/konzultacia" target="_blank" rel="noopener">Rezervovať konzultáciu</a>
+      <p>Keď viete, kam vám tečú peniaze, je čas nechať ich pracovať. Napíšte mi alebo mi pošlite súhrn a pozrieme sa na to spolu.</p>
+      <a class="btn" id="waMain" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Napísať Zuzane na WhatsApp</a>
+      <button class="btn out2" data-summary><svg class="i"><use href="#i-send"/></svg>Vytvoriť súhrn pre Zuzanu</button>
     </div>
     <button class="btn danger" id="wipe">Vymazať všetky údaje</button>
-    <div class="foot">Zuzana Setnická · Gramotné Slovensko<br><a href="mailto:info@gramotneslovensko.sk">info@gramotneslovensko.sk</a></div>
+    <div class="foot">Appku pre vás pripravila Zuzana Setnická<br>Telefón a WhatsApp: <a href="tel:+421918414369">+421 918 414 369</a></div>
   </section>
 </div>
 
@@ -343,6 +361,28 @@ nav .fab svg.i{width:28px;height:28px;stroke-width:2.6}
   <button class="btn danger" id="rDel" style="margin-top:10px">Odstrániť</button>
 </div></div>
 
+<!-- SÚHRN PRE ZUZANU -->
+<div class="sheet" id="sumSheet"><div class="scrim" data-close></div><div class="in">
+  <div class="grab"></div>
+  <h2>Súhrn pre Zuzanu</h2>
+  <p class="sub">Zostavíme prehľad vašich príjmov a výdavkov. Odošle sa až vtedy, keď ho sami pošlete vo WhatsAppe.</p>
+  <div class="chips" id="sumPer"></div>
+  <label class="f" for="sumName">Vaše meno (aby Zuzana vedela, od koho súhrn je)</label><input class="t" id="sumName" placeholder="napr. Jana Nováková" maxlength="60" autocomplete="name">
+  <label class="f" for="sumMsg">Čo by ste chceli prebrať? (nepovinné)</label><input class="t" id="sumMsg" placeholder="napr. ako odkladať, rezerva, úver…" maxlength="160">
+  <label class="f">Náhľad správy</label><textarea class="t" id="sumTxt" readonly></textarea>
+  <a class="btn" id="sumWa" target="_blank" rel="noopener"><svg class="i"><use href="#i-chat"/></svg>Poslať na WhatsApp</a>
+  <button class="btn ghost" id="sumShare">Zdieľať inak (e-mail, SMS…)</button>
+  <button class="btn ghost" id="sumCopy">Kopírovať text</button>
+</div></div>
+
+<!-- ODPORÚČANIA / MESAČNÁ PRIPOMIENKA -->
+<div class="sheet" id="popSheet"><div class="scrim" data-close></div><div class="in">
+  <div class="grab"></div>
+  <h2 id="popTitle"></h2>
+  <div id="popBody"></div>
+  <button class="btn" data-close-btn>Zavrieť</button>
+</div></div>
+
 <canvas id="burst"></canvas>
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastBtn"></button></div>
 
@@ -380,6 +420,9 @@ nav .fab svg.i{width:28px;height:28px;stroke-width:2.6}
   <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
   <symbol id="i-in" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7 7 7-7"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7-7 7 7"/></symbol>
 </svg>
@@ -419,7 +462,7 @@ let S=load();
 function load(){
   let d=null;try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
   if(!d||!Array.isArray(d.tx))d={tx:[]};
-  d.limits=d.limits||{};d.rec=Array.isArray(d.rec)?d.rec:[];
+  d.limits=d.limits||{};d.rec=Array.isArray(d.rec)?d.rec:[];d.meta=d.meta&&typeof d.meta==="object"?d.meta:{};
   d.tx=d.tx.filter(x=>x&&x.d&&x.a>0&&(x.t==="in"||x.t==="out"));
   return d;}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast("Nepodarilo sa uložiť – skontrolujte nastavenia prehliadača");return false;}}
@@ -462,7 +505,7 @@ function setType(t,keep){type=t;if(!keep)cat=t==="out"?"jedlo":"mzda";[...$("#ty
 $("#typeSeg").onclick=e=>{const b=e.target.closest("button");if(b)setType(b.dataset.t);};
 function openSheet(id){$(id).classList.add("on");}
 function closeSheet(id){$(id).classList.remove("on");}
-document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target.hasAttribute("data-close"))s.classList.remove("on");}));
+document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target.hasAttribute("data-close")||e.target.closest("[data-close-btn]"))s.classList.remove("on");}));
 function openAdd(id){
   editId=id||null;const x=id&&S.tx.find(t=>t.id===id);
   if(x){setType(x.t,true);cat=x.c;drawCats();$("#amt").value=String(x.a).replace(".",",");$("#date").value=x.d;$("#note").value=x.n||"";}
@@ -771,7 +814,7 @@ $("#impBtn").onclick=()=>$("#imp").click();
 $("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);
   if(!Array.isArray(d.tx))throw 0;if(!confirm(`Obnoviť ${d.tx.length} záznamov zo zálohy? Súčasné údaje v appke sa nahradia.`))return;
   localStorage.setItem(KEY,JSON.stringify(d));S=load();S.lastBackup=Date.now();persist();render();toast("Záloha obnovená");}catch(err){toast("Tento súbor nie je platná záloha");}};rd.readAsText(f);e.target.value="";};
-$("#wipe").onclick=()=>{if(confirm("Naozaj vymazať všetky údaje? Toto sa nedá vrátiť. Ak nemáte zálohu, najprv si ju uložte.")){S={tx:[],limits:{},rec:[]};persist();render();toast("Údaje vymazané");}};
+$("#wipe").onclick=()=>{if(confirm("Naozaj vymazať všetky údaje? Toto sa nedá vrátiť. Ak nemáte zálohu, najprv si ju uložte.")){S={tx:[],limits:{},rec:[],meta:{}};persist();render();toast("Údaje vymazané");}};
 function drawBackup(){
   const days=S.lastBackup?Math.floor((Date.now()-S.lastBackup)/864e5):null;
   $("#lastBk").innerHTML=S.lastBackup?`Posledná záloha: <b>${new Date(S.lastBackup).toLocaleDateString("sk-SK")}</b>`:"Zálohu ste si zatiaľ nespravili.";
@@ -779,14 +822,114 @@ function drawBackup(){
   $("#bkBanner").classList.toggle("on",need);
   if(need)$("#bkText").textContent=days===null?"Máte už viac záznamov. Uložte si zálohu, aby ste o ne neprišli.":`Posledná záloha je stará ${days} dní. Je čas na novú.`;}
 
+
+/* ===== Kontakt na Zuzanu ===== */
+const WA="421918414369";
+const waLink=t=>"https://wa.me/"+WA+"?text="+encodeURIComponent(t);
+$("#waMain").href=waLink("Dobrý deň, Zuzana, píšem z appky Môj rozpočet.");
+
+/* ===== Súhrn pre Zuzanu ===== */
+function rangeMonths(back,len){const n=new Date(),end=n.getFullYear()*12+n.getMonth()-back,start=end-len+1;
+  const sy=Math.floor(start/12),sm=start%12,ey=Math.floor(end/12),em=end%12;
+  return {from:`${sy}-${pad(sm+1)}-01`,to:`${ey}-${pad(em+1)}-${pad(lastDay(ey,em))}`,len,sy,sm,
+    label:len===1?`${cap(MES[sm])} ${sy}`:`${MS[sm]} ${sy} – ${MS[em]} ${ey}`};}
+const SUMP={m0:()=>({...rangeMonths(0,1),name:"Tento mesiac"}),m1:()=>({...rangeMonths(1,1),name:"Minulý mesiac"}),
+  q3:()=>({...rangeMonths(1,3),name:"Posledné 3 mesiace"}),y:()=>{const r=range("y",0);return {...r,name:"Tento rok"};}};
+let sumKey="m0",sumCustom=null;
+function summaryText(r){
+  const t=totals(r),bal=t.i-t.o,mon=Math.max(1,monthsElapsed(r)),L=[];
+  const nm=$("#sumName").value.trim(),msg=$("#sumMsg").value.trim();
+  L.push("Dobrý deň, Zuzana, posielam súhrn z appky Môj rozpočet.");
+  if(nm)L.push("Meno: "+nm);
+  L.push("Obdobie: "+r.label,"");
+  L.push("Príjmy: "+fmt(t.i),"Výdavky: "+fmt(t.o),"Zostalo: "+sfmt(bal)+(t.i?` (${Math.round(bal/t.i*100)} % príjmu)`:""));
+  if(mon>1)L.push(`Mesačný priemer (${mon} mes.): príjmy ${fmt(Math.round(t.i/mon))}, výdavky ${fmt(Math.round(t.o/mon))}`);
+  const outs=byCat("out",r);
+  if(outs.length){L.push("","Kam idú peniaze:");outs.slice(0,8).forEach(([k,v])=>L.push(`• ${catOf("out",k)[2]}: ${fmt(Math.round(v))} (${Math.round(v/t.o*100)} %)`));}
+  const ins=byCat("in",r);
+  if(ins.length){L.push("","Príjmy:");ins.forEach(([k,v])=>L.push(`• ${catOf("in",k)[2]}: ${fmt(Math.round(v))}`));}
+  const sav=outs.find(([k])=>k==="sporenie");if(t.i)L.push("",`Sporenie: ${fmt(sav?Math.round(sav[1]):0)} (${sav?Math.round(sav[1]/t.i*100):0} % príjmu)`);
+  if(S.rec.length){L.push("","Pravidelné platby:");S.rec.forEach(x=>L.push(`• ${x.name}: ${x.t==="in"?"+":"−"}${fmt(x.a)} mesačne`));}
+  const over=Object.keys(S.limits).filter(k=>S.limits[k]>0).map(k=>{const v=S.tx.filter(x=>x.t==="out"&&x.c===k&&inR(r,x)).reduce((a,x)=>a+x.a,0);return [k,v,S.limits[k]*mon];}).filter(x=>x[1]>x[2]);
+  if(over.length){L.push("","Prekročené limity:");over.forEach(([k,v,l])=>L.push(`• ${catOf("out",k)[2]}: ${fmt(Math.round(v))} z ${fmt(l)}`));}
+  const nd=nudges();if(nd.length){L.push("","Témy na prebratie:");nd.forEach(u=>L.push("• "+u.t));}
+  if(msg)L.push("","Chcem prebrať: "+msg);
+  return L.join("\n");}
+function sumRange(){return sumKey==="cur"&&sumCustom?sumCustom:SUMP[sumKey]();}
+function drawSumSheet(){
+  const chips=[...(sumCustom?[["cur",sumCustom.label]]:[]),["m0","Tento mesiac"],["m1","Minulý mesiac"],["q3","Posledné 3 mesiace"],["y","Tento rok"]];
+  $("#sumPer").innerHTML=chips.map(([k,l])=>`<button class="chip${k===sumKey?" on":""}" data-sk="${k}">${l}</button>`).join("");
+  const txt=summaryText(sumRange());$("#sumTxt").value=txt;$("#sumWa").href=waLink(txt);}
+function openSummary(custom,key){sumCustom=custom||null;sumKey=key||(custom?"cur":"m0");
+  try{$("#sumName").value=S.meta.name||"";}catch(e){}
+  drawSumSheet();openSheet("#sumSheet");}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-summary]");if(!b)return;
+  closeSheet("#popSheet");
+  if(b.closest("#v-sum"))openSummary(range(per,off));else openSummary();});
+$("#sumPer").onclick=e=>{const c=e.target.closest("[data-sk]");if(!c)return;sumKey=c.dataset.sk;drawSumSheet();};
+$("#sumName").addEventListener("input",()=>{S.meta.name=$("#sumName").value.trim();persist();drawSumSheet();});
+$("#sumMsg").addEventListener("input",drawSumSheet);
+$("#sumWa").addEventListener("click",()=>{S.meta.lastSummary=Date.now();persist();});
+$("#sumCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#sumTxt").value);toast("Súhrn skopírovaný");}catch(e){$("#sumTxt").select();toast("Text je označený – skopírujte ho");}};
+if(!navigator.share)$("#sumShare").style.display="none";
+$("#sumShare").onclick=async()=>{try{await navigator.share({title:"Súhrn z appky Môj rozpočet",text:$("#sumTxt").value});S.meta.lastSummary=Date.now();persist();}catch(e){}};
+
+/* ===== Odporúčania (rovnaké pravidlá ako v Moje financie) ===== */
+const todayS=()=>iso(new Date());
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return iso(d);}
+function monthAgg(back){const r=rangeMonths(back,1),t=totals(r);return {...t,c:Object.fromEntries(byCat("out",r))};}
+function lastMonths(n){const out=[];for(let k=1;k<=n;k++){const a=monthAgg(k);if(a.i||a.o)out.push(a);}return out;}
+function nudges(){
+  const out=[],L=lastMonths(3),n=L.length,inc=n?L.reduce((s,a)=>s+a.i,0)/n:0,sur=n?L.reduce((s,a)=>s+a.i-a.o,0)/n:0;
+  const cum=S.tx.reduce((s,x)=>s+(x.t==="in"?x.a:-x.a),0),avgCat=k=>n?L.reduce((s,a)=>s+(a.c[k]||0),0)/n:0;
+  if(cum>6000)out.push({id:"cum6k",t:`Od začiatku zapisovania vám zostalo ${fmt(Math.round(cum))}`,x:"Ak tieto peniaze ležia na bežnom alebo sporiacom účte, postupne strácajú hodnotu pre infláciu. Poďme sa spolu pozrieť, koľko si nechať ako rezervu a ako môže zvyšok pracovať efektívnejšie.",w:"Dobrý deň, Zuzana, podľa appky Môj rozpočet mi zostáva viac ako 6 000 € a chcel(a) by som sa poradiť, ako s peniazmi pracovať efektívnejšie."});
+  if(n>=2&&inc>0&&sur>=200)out.push({id:"surplus",t:`Každý mesiac vám v priemere zostáva ${fmt(Math.round(sur))}`,x:"To je ideálny čas nastaviť, aby tieto peniaze pre vás pracovali, a nie len ležali na účte.",w:"Dobrý deň, Zuzana, každý mesiac mi zostávajú peniaze. Rád/rada by som sa poradil(a), ako ich využiť efektívnejšie."});
+  if(n>=2&&inc>0&&avgCat("sporenie")/inc<.1)out.push({id:"save10",t:"Pre seba odkladáte menej ako 10 % príjmu",x:`Na sporenie vám mesačne ide ${Math.round(avgCat("sporenie")/inc*100)} % príjmu. Poďme nájsť cestu, ako odkladať viac bez veľkých obmedzení.`,w:"Dobrý deň, Zuzana, chcel(a) by som začať viac odkladať pre seba."});
+  if(n>=2&&inc>0&&!avgCat("poist"))out.push({id:"noIns",t:"V záznamoch nevidím žiadne poistenie",x:"Ak by ste pre chorobu či úraz dlhšie nemohli pracovať, výdavky bežia ďalej. Krytie rizík stojí zvyčajne 1–5 % príjmu.",w:"Dobrý deň, Zuzana, chcel(a) by som si prebrať poistenie príjmu."});
+  if(n>=2&&L.filter(a=>a.i-a.o<0).length>=2)out.push({id:"neg",t:"Posledné mesiace míňate viac, ako zarábate",x:"Pomôže spolu prejsť rozpočet a úvery. Často sa nájdu stovky eur mesačne bez toho, aby ste sa výrazne obmedzili.",w:"Dobrý deň, Zuzana, posledné mesiace mi nevychádza rozpočet, rád/rada by som sa poradil(a)."});
+  if(n>=2&&inc>0&&avgCat("uver")/inc>=.3)out.push({id:"debt30",t:`Splátky úverov tvoria ${Math.round(avgCat("uver")/inc*100)} % príjmu`,x:"Pri takom podiele sa oplatí pozrieť na konsolidáciu alebo lepší úrok. Vie to uvoľniť peniaze každý mesiac.",w:"Dobrý deň, Zuzana, splátky úverov mi berú veľkú časť príjmu, chcel(a) by som zvážiť konsolidáciu."});
+  return out;}
+const nState=id=>(S.meta.nudges||{})[id]||{};
+function setN(id,o){S.meta.nudges=S.meta.nudges||{};S.meta.nudges[id]={...nState(id),...o};persist();}
+const nudgeHTML=(u,hide)=>`<div class="nud"><b>${esc(u.t)}</b><p>${esc(u.x)}</p><div class="acts"><a class="btn" href="${waLink(u.w)}" target="_blank" rel="noopener">Napísať Zuzane</a><button class="btn ghost" data-summary>Poslať súhrn</button>${hide?`<button class="btn ghost" data-nhide="${u.id}">Skryť</button>`:""}</div></div>`;
+function renderNudges(){const t=todayS(),list=nudges().filter(u=>!(nState(u.id).hide>t));
+  $("#nudgePanel").innerHTML=list.length?`<div class="card"><h2>Odporúčania pre vás</h2><p class="sub">Podľa vašich zápisov za posledné mesiace</p>${list.map(u=>nudgeHTML(u,1)).join("")}</div>`:"";}
+$("#nudgePanel").addEventListener("click",e=>{const b=e.target.closest("[data-nhide]");if(!b)return;setN(b.dataset.nhide,{hide:addDays(90)});renderNudges();toast("Skryté na 3 mesiace");});
+function popup(title,html){$("#popTitle").textContent=title;$("#popBody").innerHTML=html;openSheet("#popSheet");S.meta.lastPopup=todayS();persist();}
+function startupNudge(){const t=todayS();if(S.meta.lastPopup&&(new Date(t)-new Date(S.meta.lastPopup))/864e5<3)return;
+  const due=nudges().filter(u=>!(nState(u.id).until>t)&&!(nState(u.id).hide>t)).slice(0,2);if(!due.length)return;
+  due.forEach(u=>setN(u.id,{until:addDays(30)}));
+  popup(due.length>1?"Mám pre vás dve odporúčania":"Mám pre vás odporúčanie",due.map(u=>nudgeHTML(u,0)).join("")+`<p class="sub" style="margin-top:12px">Odporúčania nájdete aj na úvodnej obrazovke. Ďalšie upozornenie sa zobrazí najskôr o pár dní, to isté najskôr o mesiac.</p>`);}
+
+/* ===== Pripomienka na začiatku mesiaca ===== */
+const LOC=["januári","februári","marci","apríli","máji","júni","júli","auguste","septembri","októbri","novembri","decembri"];
+const monthlyDue=()=>S.tx.some(x=>x.d<curYM()+"-01")&&S.meta.lastMonthly!==curYM();
+function monthlyCheck(){const n=new Date(),p=monthAgg(1),pr=rangeMonths(1,1);S.meta.lastMonthly=curYM();
+  const open=S.rec.filter(r=>!recDone(r,curYM())).length,bal=p.i-p.o;
+  popup(`Vitajte v ${LOC[n.getMonth()]}`,`${p.i||p.o?`<p class="sub">${pr.label}: príjmy <b>${fmt(Math.round(p.i))}</b>, výdavky <b>${fmt(Math.round(p.o))}</b>, zostalo <b class="${bal<0?"neg":"lime"}">${sfmt(Math.round(bal))}</b>.</p>`:""}
+   <p class="sub">Nový mesiac, pár rýchlych krokov:</p><div id="mcList">
+   ${S.rec.length?`<div class="mrow"><span>Zapísať pravidelné platby${open?` (${open})`:""}</span><button class="btn" data-mc="rec"${open?"":" disabled"}>${open?"Zapísať":"Hotovo"}</button></div>`:`<div class="mrow"><span>Nastaviť pravidelné platby (nájom, energie…)</span><button class="btn" data-mc="recset">Nastaviť</button></div>`}
+   <div class="mrow"><span>Pozrieť, kam išli peniaze minulý mesiac</span><button class="btn" data-mc="sum">Pozrieť</button></div>
+   <div class="mrow"><span>Uložiť zálohu</span><button class="btn" data-mc="bk">Uložiť</button></div>
+   <div class="mrow"><span>Poslať súhrn za ${MES[pr.sm]} Zuzane</span><button class="btn" data-mc="send">Poslať</button></div></div>`);}
+$("#popBody").addEventListener("click",e=>{const b=e.target.closest("[data-mc]");if(!b)return;const k=b.dataset.mc;
+  if(k==="rec"){const ym=curYM();S.rec.forEach(r=>{if(!recDone(r,ym))addRec(r);});persist();burst();render();b.textContent="Hotovo";b.disabled=true;return;}
+  closeSheet("#popSheet");
+  if(k==="recset")go("set");
+  if(k==="sum"){per="m";off=-1;[...$("#perSeg").children].forEach(x=>x.classList.toggle("on",x.dataset.p==="m"));go("sum");}
+  if(k==="bk")$("#exp").click();
+  if(k==="send")openSummary(null,"m1");});
+
 /* ===== Navigácia ===== */
 function go(v){document.querySelectorAll("nav button[data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));window.scrollTo(0,0);
   if(v==="sum")drawSum();if(v==="home")drawHome();}
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b){buzz();go(b.dataset.v);}});
 
-function render(){drawHome();drawRec();drawSum();drawHist();drawLimits();drawBackup();}
+function render(){drawHome();drawRec();drawSum();drawHist();drawLimits();drawBackup();renderNudges();}
 drawCats();render();
+if(!S.tx.some(x=>x.d<curYM()+"-01")&&!S.meta.lastMonthly){S.meta.lastMonthly=curYM();persist();}
+setTimeout(()=>{if(monthlyDue())monthlyCheck();else startupNudge();},900);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render();});
 if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
